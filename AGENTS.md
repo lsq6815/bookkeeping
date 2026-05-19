@@ -21,8 +21,9 @@ npx expo start
 | 启动开发服务器 | `npx expo start` |
 | 在 Android 上运行 | `npx expo start --android` |
 | 在 iOS 上运行 | `npx expo start --ios` |
-| 代码检查 | `npx expo lint` |
-| 类型检查 | `npx tsc --noEmit` |
+| 代码检查 | `npm run lint` |
+| 类型检查 | `npm run typecheck` |
+| 单元测试 | `npm test` |
 | 预构建（导出原生代码） | `npx expo prebuild` |
 | 构建应用商店版本 | `eas build --platform [ios\|android]` |
 | 热更新 | `eas update --branch [preview\|production]` |
@@ -93,9 +94,34 @@ npm test
 # 运行单个测试文件
 npm test -- <path-to-file>
 
+# 监听模式
+npm run test:watch
+
 # 使用 Maestro 进行 E2E 测试（RN 推荐）
 maestro test flows/<test>.yaml
 ```
+
+- 测试框架: Jest + jest-expo + @testing-library/react-native
+- 测试文件放在 `__tests__/` 目录或与源文件同目录（`*.test.ts(x)`）
+- Jest 配置位于 `jest.config.js`
+
+## 代码质量检查（强制）
+
+**完成需求或编写代码后，必须依次运行以下三项检查，全部通过才算完成：**
+
+```bash
+# 1. Linter 检查
+npm run lint
+
+# 2. 类型检查
+npm run typecheck
+
+# 3. 单元测试
+npm test
+```
+
+- 如果任一检查失败，必须修复后再重新运行全部检查
+- 不允许在 lint 错误、类型错误或测试失败的情况下提交代码
 
 ## Git 提交规范
 

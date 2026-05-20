@@ -1,21 +1,21 @@
-# Project Setup Fix — Implementation Plan
+# 项目启动配置修复 — 实现计划
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **面向智能体工作者:** 必需子技能：使用 superpowers:subagent-driven-development（推荐）或 superpowers:executing-plans 逐步实现本计划。步骤使用复选框（`- [ ]`）语法进行跟踪。
 
-**Goal:** Fix 7 setup defects: NativeWind config, DB migration runner, stale entry files, placeholder tests/exports, and pre-commit hook.
+**目标:** 修复 7 个配置缺陷：NativeWind 配置、数据库迁移运行器、旧的入口文件、占位测试/导出，以及提交前 hook。
 
-**Architecture:** Create missing config files, wire up DB migrations on app launch, clean dead code, and add a meaningful unit test for the Zustand store.
+**架构:** 创建缺失的配置文件，在应用启动时接入数据库迁移，清理死代码，并为 Zustand store 添加有意义的单元测试。
 
-**Tech Stack:** React Native, Expo SDK 54, NativeWind 4, Drizzle ORM, expo-sqlite, Zustand, Jest
+**技术栈:** React Native, Expo SDK 54, NativeWind 4, Drizzle ORM, expo-sqlite, Zustand, Jest
 
 ---
 
-### Task 1: NativeWind tailwind config
+### 任务 1：NativeWind tailwind 配置
 
-**Files:**
-- Create: `tailwind.config.js`
+**文件：**
+- 创建：`tailwind.config.js`
 
-- [ ] **Step 1: Create `tailwind.config.js`**
+- [ ] **步骤 1：创建 `tailwind.config.js`**
 
 ```js
 /** @type {import('tailwindcss').Config} */
@@ -32,7 +32,7 @@ module.exports = {
 };
 ```
 
-- [ ] **Step 2: Verify file exists**
+- [ ] **步骤 2：验证文件已创建**
 
 ```bash
 Test-Path -LiteralPath "tailwind.config.js"
@@ -40,12 +40,12 @@ Test-Path -LiteralPath "tailwind.config.js"
 
 ---
 
-### Task 2: NativeWind global CSS
+### 任务 2：NativeWind 全局 CSS
 
-**Files:**
-- Create: `global.css`
+**文件：**
+- 创建：`global.css`
 
-- [ ] **Step 1: Create `global.css`**
+- [ ] **步骤 1：创建 `global.css`**
 
 ```css
 @tailwind base;
@@ -53,7 +53,7 @@ Test-Path -LiteralPath "tailwind.config.js"
 @tailwind utilities;
 ```
 
-- [ ] **Step 2: Verify file exists**
+- [ ] **步骤 2：验证文件已创建**
 
 ```bash
 Test-Path -LiteralPath "global.css"
@@ -61,14 +61,14 @@ Test-Path -LiteralPath "global.css"
 
 ---
 
-### Task 3: Wire global.css into root layout
+### 任务 3：在根布局中接入 global.css
 
-**Files:**
-- Modify: `app/_layout.tsx`
+**文件：**
+- 修改：`app/_layout.tsx`
 
-- [ ] **Step 1: Add CSS import at top of `app/_layout.tsx`**
+- [ ] **步骤 1：在 `app/_layout.tsx` 顶部添加 CSS 导入**
 
-Current content:
+当前内容：
 ```tsx
 import { Stack } from 'expo-router';
 
@@ -81,7 +81,7 @@ export default function RootLayout() {
 }
 ```
 
-Replace with:
+替换为：
 ```tsx
 import "../global.css";
 import { Stack } from "expo-router";
@@ -97,14 +97,14 @@ export default function RootLayout() {
 
 ---
 
-### Task 4: Database migration runner
+### 任务 4：数据库迁移运行器
 
-**Files:**
-- Create: `types/env.d.ts`
-- Create: `lib/db/migrations/index.ts`
-- Modify: `app/_layout.tsx`
+**文件：**
+- 创建：`types/env.d.ts`
+- 创建：`lib/db/migrations/index.ts`
+- 修改：`app/_layout.tsx`
 
-- [ ] **Step 1: Create `types/env.d.ts` (SQL module declaration)**
+- [ ] **步骤 1：创建 `types/env.d.ts`（SQL 模块声明）**
 
 ```ts
 declare module "*.sql" {
@@ -113,7 +113,7 @@ declare module "*.sql" {
 }
 ```
 
-- [ ] **Step 2: Create `lib/db/migrations/index.ts` (migration barrel)**
+- [ ] **步骤 2：创建 `lib/db/migrations/index.ts`（迁移 barrel 文件）**
 
 ```ts
 import journal from "./meta/_journal.json";
@@ -129,9 +129,9 @@ export default {
 };
 ```
 
-- [ ] **Step 3: Add migration runner to `app/_layout.tsx`**
+- [ ] **步骤 3：在 `app/_layout.tsx` 中添加迁移运行器**
 
-Read the file first. Content should be (from Task 3):
+先读取文件。当前内容应为（来自任务 3）：
 ```tsx
 import "../global.css";
 import { Stack } from "expo-router";
@@ -145,7 +145,7 @@ export default function RootLayout() {
 }
 ```
 
-Replace component body with:
+将组件体替换为：
 ```tsx
 import "../global.css";
 import { Stack } from "expo-router";
@@ -183,21 +183,21 @@ export default function RootLayout() {
 
 ---
 
-### Task 5: Clean up stale entry files
+### 任务 5：清理旧的入口文件
 
-**Files:**
-- Delete: `App.tsx`
-- Modify: `index.ts`
+**文件：**
+- 删除：`App.tsx`
+- 修改：`index.ts`
 
-- [ ] **Step 1: Delete `App.tsx`**
+- [ ] **步骤 1：删除 `App.tsx`**
 
 ```bash
 Remove-Item -LiteralPath "App.tsx"
 ```
 
-- [ ] **Step 2: Rewrite `index.ts` to expo-router standard entry**
+- [ ] **步骤 2：将 `index.ts` 重写为 expo-router 标准入口**
 
-Current content:
+当前内容：
 ```ts
 import { registerRootComponent } from 'expo';
 
@@ -209,26 +209,26 @@ import App from './App';
 registerRootComponent(App);
 ```
 
-Replace with:
+替换为：
 ```ts
 import "expo-router/entry";
 ```
 
 ---
 
-### Task 6: Replace stub test with Zustand store test
+### 任务 6：用 Zustand store 测试替换桩测试
 
-**Files:**
-- Delete: `__tests__/App.test.tsx`
-- Create: `stores/__tests__/transactions.test.ts`
+**文件：**
+- 删除：`__tests__/App.test.tsx`
+- 创建：`stores/__tests__/transactions.test.ts`
 
-- [ ] **Step 1: Delete stub test**
+- [ ] **步骤 1：删除桩测试**
 
 ```bash
 Remove-Item -LiteralPath "__tests__/App.test.tsx"
 ```
 
-- [ ] **Step 2: Create `stores/__tests__/transactions.test.ts`**
+- [ ] **步骤 2：创建 `stores/__tests__/transactions.test.ts`**
 
 ```ts
 import { useTransactionStore } from "@/stores/transactions";
@@ -250,14 +250,14 @@ describe("useTransactionStore", () => {
     useTransactionStore.setState({ transactions: [] });
   });
 
-  it("setTransactions replaces the transaction list", () => {
+  it("setTransactions 替换交易列表", () => {
     useTransactionStore.getState().setTransactions([mockTransaction]);
     expect(useTransactionStore.getState().transactions).toEqual([
       mockTransaction,
     ]);
   });
 
-  it("addTransaction appends to the list", () => {
+  it("addTransaction 追加到列表", () => {
     const secondTransaction: Transaction = {
       ...mockTransaction,
       id: 2,
@@ -273,35 +273,35 @@ describe("useTransactionStore", () => {
     );
   });
 
-  it("starts with an empty array", () => {
+  it("初始状态为空数组", () => {
     expect(useTransactionStore.getState().transactions).toEqual([]);
   });
 });
 ```
 
-- [ ] **Step 3: Run tests to verify they pass**
+- [ ] **步骤 3：运行测试验证通过**
 
 ```bash
 npm test
 ```
 
-Expected: 3 tests pass.
+预期：3 个测试通过。
 
 ---
 
-### Task 7: Placeholder export files
+### 任务 7：占位导出文件
 
-**Files:**
-- Create: `hooks/index.ts`
-- Create: `types/index.ts`
+**文件：**
+- 创建：`hooks/index.ts`
+- 创建：`types/index.ts`
 
-- [ ] **Step 1: Create `hooks/index.ts`**
+- [ ] **步骤 1：创建 `hooks/index.ts`**
 
 ```ts
 export {};
 ```
 
-- [ ] **Step 2: Create `types/index.ts`**
+- [ ] **步骤 2：创建 `types/index.ts`**
 
 ```ts
 export {};
@@ -309,12 +309,12 @@ export {};
 
 ---
 
-### Task 8: Pre-commit hook (lint only)
+### 任务 8：提交前 Hook（仅 lint）
 
-**Files:**
-- Create: `.husky/pre-commit`
+**文件：**
+- 创建：`.husky/pre-commit`
 
-- [ ] **Step 1: Create `.husky/pre-commit`**
+- [ ] **步骤 1：创建 `.husky/pre-commit`**
 
 ```
 npm run lint
@@ -322,30 +322,30 @@ npm run lint
 
 ---
 
-### Task 9: Final verification
+### 任务 9：最终验证
 
-- [ ] **Step 1: Run lint**
+- [ ] **步骤 1：运行 lint**
 
 ```bash
 npm run lint
 ```
-Expected: No errors.
+预期：无错误。
 
-- [ ] **Step 2: Run typecheck**
+- [ ] **步骤 2：运行类型检查**
 
 ```bash
 npm run typecheck
 ```
-Expected: No errors.
+预期：无错误。
 
-- [ ] **Step 3: Run tests**
+- [ ] **步骤 3：运行测试**
 
 ```bash
 npm test
 ```
-Expected: All tests pass.
+预期：所有测试通过。
 
-- [ ] **Step 4: Commit all changes**
+- [ ] **步骤 4：提交所有变更**
 
 ```bash
 git add -A

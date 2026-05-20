@@ -1,53 +1,52 @@
-# Project Setup — Design Doc
+# 项目启动配置 — 设计文档
 
-**Date:** 2026-05-19
-**Scope:** Fix 7 setup defects; no new features
-**Styling:** NativeWind (Tailwind for React Native)
-**Pre-commit:** lint only
+**日期:** 2026-05-19
+**范围:** 修复 7 个配置缺陷；无新功能
+**样式:** NativeWind (React Native 的 Tailwind)
+**提交前检查:** 仅 lint
 
 ---
 
-## 1. NativeWind Configuration
+## 1. NativeWind 配置
 
-Two files need to be created:
+需要创建两个文件：
 
-- `tailwind.config.js` — content paths: `./app/**/*.{js,jsx,ts,tsx}`, `./components/**/*.{js,jsx,ts,tsx}`
-- `global.css` — standard `@tailwind base; @tailwind components; @tailwind utilities;`
+- `tailwind.config.js` — 内容路径：`./app/**/*.{js,jsx,ts,tsx}`、`./components/**/*.{js,jsx,ts,tsx}`
+- `global.css` — 标准 `@tailwind base; @tailwind components; @tailwind utilities;`
 
-Import `global.css` in `app/_layout.tsx` at the top.
+在 `app/_layout.tsx` 顶部导入 `global.css`。
 
-## 2. Database Migration Runner
+## 2. 数据库迁移运行器
 
-In `app/_layout.tsx`, use `useMigrations` from `drizzle-orm/expo-sqlite/migrator` to
-automatically run migrations from `lib/db/migrations/` on app launch. Show a fallback
-loading screen while migrations are in progress.
+在 `app/_layout.tsx` 中，使用 `drizzle-orm/expo-sqlite/migrator` 中的 `useMigrations`，
+在应用启动时自动执行 `lib/db/migrations/` 中的迁移。迁移进行中显示备用的加载界面。
 
-## 3. Clean Up Stale Entry Files
+## 3. 清理旧的入口文件
 
-- Delete `App.tsx` (template boilerplate; expo-router does not use it)
-- Rewrite `index.ts` to the standard expo-router entry: `import 'expo-router/entry';`
+- 删除 `App.tsx`（模板样板代码；expo-router 不使用）
+- 将 `index.ts` 重写为标准的 expo-router 入口：`import 'expo-router/entry';`
 
-## 4. Replace Stub Test
+## 4. 替换桩测试
 
-- Delete `__tests__/App.test.tsx` (tests a local `Greeting` component, not project code)
-- Create `stores/__tests__/transactions.test.ts` testing:
-  - `setTransactions` correctly replaces the transactions array
-  - `addTransaction` correctly appends a new transaction
+- 删除 `__tests__/App.test.tsx`（测试的是本地 `Greeting` 组件，非项目代码）
+- 创建 `stores/__tests__/transactions.test.ts`，测试：
+  - `setTransactions` 正确替换交易数组
+  - `addTransaction` 正确追加新交易
 
-## 5. Placeholder Export Files
+## 5. 占位导出文件
 
-Create two barrel files so git tracks the empty directories:
+创建两个 barrel 文件，使 git 能跟踪空目录：
 
-- `hooks/index.ts` — empty export placeholder
-- `types/index.ts` — empty export placeholder
+- `hooks/index.ts` — 空的导出占位符
+- `types/index.ts` — 空的导出占位符
 
-## 6. Pre-commit Hook
+## 6. 提交前 Hook
 
-Modify `.husky/pre-commit` to run: `npm run lint`
+修改 `.husky/pre-commit`，执行：`npm run lint`
 
-## Verification
+## 验证
 
-After all changes, run the mandatory checks:
+所有变更完成后，运行强制检查：
 
 ```bash
 npm run lint
@@ -55,4 +54,4 @@ npm run typecheck
 npm test
 ```
 
-All three must pass.
+三项均须通过。

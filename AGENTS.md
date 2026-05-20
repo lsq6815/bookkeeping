@@ -1,5 +1,9 @@
 # AGENTS.md — React Native + Expo 记账应用
 
+## 语言规范
+
+- **项目语言:** 本项目所有文档、代码注释、Git 提交信息均使用中文书写
+
 ## 项目初始化
 
 ```bash
@@ -125,7 +129,7 @@ npm test
 
 ## Git 提交规范
 
-本项目使用 [Conventional Commits](https://www.conventionalcommits.org/) 规范，通过 Commitizen 交互式提交和 commitlint 自动校验。
+本项目使用 [Conventional Commits](https://www.conventionalcommits.org/) 规范，通过 Commitizen 交互式提交和 commitlint 自动校验。Commit message 须使用中文书写。
 
 ### 提交代码
 

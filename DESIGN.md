@@ -124,7 +124,7 @@
 | `SummaryCard` | 一屏唯一的大金额焦点；收入用薄荷胶囊；最多一个贴纸 |
 | `TransactionItem` | 分类 emoji 放在浅色圆形贴纸底；点按编辑、长按删除；必须有可访问标签 |
 | `CategoryRow` | 左侧贴纸 emoji + 名称；普通分类可点按编辑并有删除按钮；系统分类显示「系统」标记且无操作 |
-| `TransactionForm` | 新建与编辑账单共用表单；传入账单为编辑模式，日期不可修改；字段与校验和记一笔一致 |
+| `TransactionForm` | 新建与编辑账单共用表单；传入账单为编辑模式，日期不可修改；字段与校验和记一笔一致；业务组件，保留在 `components/` 下，不导出到 `components/ui`、不登记设计系统页（已确认的例外） |
 | `EmptyState` | 虚线圆 + emoji + 一句鼓励文案 + 一个主按钮 |
 
 新增组件必须：
@@ -133,6 +133,8 @@
 2. 在 `app/design-system.tsx` 登记全部状态；
 3. 有对应的 Jest 渲染测试或可访问性断言；
 4. 在 `DESIGN.md` 的组件表补一行。
+
+以上四条针对 `components/ui` 下的基础组件；由页面组合而成的业务组件（如 `TransactionForm`）遵循业务组件表，免于导出 `components/ui` 与登记设计系统页，除非用户另有要求。
 
 ## 6. 页面模式
 

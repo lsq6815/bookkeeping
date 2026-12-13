@@ -55,4 +55,20 @@ describe('loadCategories', () => {
     expect(useCategoryStore.getState().isLoading).toBe(false);
     expect(useCategoryStore.getState().error).toBe('数据库开小差');
   });
+
+  it('正在加载时不会重复请求', async () => {
+    useCategoryStore.setState({ isLoading: true });
+
+    await loadCategories();
+
+    expect(mockedGetCategories).not.toHaveBeenCalled();
+  });
+
+  it('非 Error 拒绝时使用兜底错误文案', async () => {
+    mockedGetCategories.mockRejectedValue('boom');
+
+    await loadCategories();
+
+    expect(useCategoryStore.getState().error).toBe('分类加载失败');
+  });
 });

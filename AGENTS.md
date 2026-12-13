@@ -28,6 +28,7 @@ npx expo start
 | 代码检查 | `npm run lint` |
 | 类型检查 | `npm run typecheck` |
 | 单元测试 | `npm test` |
+| 测试覆盖率 | `npm run test:coverage` |
 | UI Harness 检查 | `npm run ui:check` |
 | 预构建（导出原生代码） | `npx expo prebuild` |
 | 构建应用商店版本 | `eas build --platform [ios\|android]` |
@@ -48,6 +49,8 @@ npx expo start
 app/                    # Expo Router 页面（基于文件的路由）
   (tabs)/               # Tab 分组
   _layout.tsx           # 根布局
+__tests__/              # 页面与布局测试
+jest/                   # Jest 全局 setup 与 CSS mock
 components/             # 共享 UI 组件
   ui/                   # 基础 UI 组件（AppText/Button/Card/Input 等）
 theme/                  # 设计 token（JSON，Tailwind 与 RN 共用）
@@ -57,6 +60,7 @@ DESIGN.md               # UI 唯一事实来源（SSOT）
 hooks/                  # 自定义 React Hooks
 lib/                    # 工具函数、数据库配置、API 客户端
   db/                   # Drizzle 数据表和迁移文件
+  test-support/         # 测试辅助（fake DB 等，不计入覆盖率）
   utils.ts              # 辅助函数
 stores/                 # Zustand 状态存储
 assets/                 # 图片、字体、图标
@@ -102,6 +106,9 @@ npm install <package>
 # 运行所有测试
 npm test
 
+# 运行覆盖率统计（含阈值检查，报告输出到 coverage/）
+npm run test:coverage
+
 # 运行单个测试文件
 npm test -- <path-to-file>
 
@@ -144,6 +151,7 @@ npm test
 - **只用语义 token 与基础组件**：颜色来自 `theme/tokens.json`，文字用 `AppText`，输入用 `Input`，按钮用 `Button`；禁止 `gray/slate/zinc/neutral/stone` 色系与任意 hex。
 - **新组件必须登记**：从 `components/ui/index.ts` 导出，并在 `app/design-system.tsx` 展示全部状态。
 - **页面只组合，不造样式**：业务页面不直接写颜色/字号；需要新模式时先加 token 或组件。
+- **二次确认统一用 `ConfirmDialog`**：删除等不可逆操作不要用系统 `Alert`；输入页必须处理键盘遮挡。
 - **完成前跑 `npm run ui:check`**；视觉验收（模拟器/真机/Web 截图）不纳入常态检查，按需调用 `.kimi-code/skills/ui-visual-harness`。
 - 详细规则、组件清单与验收清单见 `DESIGN.md`，Harness 用法见 `docs/ui/HARNESS.md`。
 

@@ -43,5 +43,8 @@ yarn-error.*
 # 架构图工具产物
 /.archify/
 
+# 测试覆盖率
+coverage/
+
 # 临时文件
 .tmp/

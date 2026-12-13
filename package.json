@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage --runInBand",
     "ui:check": "node scripts/check-ui-rules.mjs && npm run lint && npm run typecheck && npm test -- --runInBand",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push"

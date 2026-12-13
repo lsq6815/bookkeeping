@@ -1,12 +1,19 @@
 import { fireEvent, render } from '@testing-library/react-native';
+import { AppText } from '../AppText';
 import { AmountText } from '../AmountText';
 import { Button } from '../Button';
+import { Card } from '../Card';
 import { Chip } from '../Chip';
 import { ConfirmDialog } from '../ConfirmDialog';
+import { Divider } from '../Divider';
 import { EmojiPicker } from '../EmojiPicker';
 import { Input } from '../Input';
+import { Screen } from '../Screen';
+import { SectionLabel } from '../SectionLabel';
 import { SegmentedControl } from '../SegmentedControl';
+import { StickerBadge } from '../StickerBadge';
 import { TintPicker } from '../TintPicker';
+import * as ui from '../index';
 import { CategoryRow } from '@/components/CategoryRow';
 import { SummaryCard } from '@/components/SummaryCard';
 import { TransactionItem } from '@/components/TransactionItem';
@@ -337,5 +344,147 @@ describe('CategoryRow', () => {
     expect(
       queryByRole('button', { name: '删除未分类分类' })
     ).toBeNull();
+  });
+});
+
+describe('AppText', () => {
+  const variants = [
+    'display',
+    'title',
+    'body',
+    'caption',
+    'label',
+    'amount',
+  ] as const;
+  const tones = [
+    'primary',
+    'secondary',
+    'muted',
+    'inverse',
+    'income',
+    'expense',
+    'danger',
+  ] as const;
+
+  it('渲染全部变体与色调', () => {
+    variants.forEach((variant) => {
+      const { getByText } = render(
+        <AppText variant={variant}>{variant}</AppText>
+      );
+      expect(getByText(variant)).toBeTruthy();
+    });
+
+    tones.forEach((tone) => {
+      const { getByText } = render(<AppText tone={tone}>{tone}</AppText>);
+      expect(getByText(tone)).toBeTruthy();
+    });
+  });
+
+  it('展示型变体附加字体 class', () => {
+    const { getByText } = render(
+      <AppText variant="display" className="custom">
+        标题
+      </AppText>
+    );
+
+    const className = getByText('标题').props.className as string;
+    expect(className).toContain('font-display');
+    expect(className).toContain('custom');
+  });
+});
+
+describe('Card', () => {
+  it.each(['solid', 'dashed', 'tinted', 'peach'] as const)(
+    '渲染 %s 表面',
+    (surface) => {
+      const { getByText } = render(
+        <Card surface={surface}>
+          <AppText>{surface}</AppText>
+        </Card>
+      );
+
+      expect(getByText(surface)).toBeTruthy();
+    }
+  );
+
+  it('关闭阴影后仍渲染内容', () => {
+    const { getByText } = render(
+      <Card elevated={false}>
+        <AppText>无阴影</AppText>
+      </Card>
+    );
+
+    expect(getByText('无阴影')).toBeTruthy();
+  });
+});
+
+describe('Divider', () => {
+  it('渲染实线与虚线', () => {
+    expect(render(<Divider />).toJSON()).toBeTruthy();
+    expect(render(<Divider dashed />).toJSON()).toBeTruthy();
+  });
+});
+
+describe('Screen', () => {
+  it('渲染两种底色与子元素', () => {
+    const cream = render(
+      <Screen>
+        <AppText>cream</AppText>
+      </Screen>
+    );
+    expect(cream.getByText('cream')).toBeTruthy();
+
+    const white = render(
+      <Screen tone="white" edges={['top']}>
+        <AppText>white</AppText>
+      </Screen>
+    );
+    expect(white.getByText('white')).toBeTruthy();
+  });
+});
+
+describe('SectionLabel', () => {
+  it('展示标题与可选提示', () => {
+    const withHint = render(
+      <SectionLabel hint="3 个">分类</SectionLabel>
+    );
+    expect(withHint.getByText('分类')).toBeTruthy();
+    expect(withHint.getByText('3 个')).toBeTruthy();
+
+    const withoutHint = render(<SectionLabel>标题</SectionLabel>);
+    expect(withoutHint.getByText('标题')).toBeTruthy();
+  });
+});
+
+describe('StickerBadge', () => {
+  it('渲染全部色调与旋转状态', () => {
+    const tones = ['peach', 'butter', 'mint', 'cream', 'berry'] as const;
+
+    tones.forEach((tone) => {
+      const { getByText } = render(
+        <StickerBadge label={tone} tone={tone} rotate={tone === 'peach'} />
+      );
+
+      expect(getByText(tone)).toBeTruthy();
+    });
+  });
+});
+
+describe('组件 barrel', () => {
+  it('导出全部基础组件', () => {
+    expect(ui.AppText).toBeDefined();
+    expect(ui.AmountText).toBeDefined();
+    expect(ui.Button).toBeDefined();
+    expect(ui.Card).toBeDefined();
+    expect(ui.Chip).toBeDefined();
+    expect(ui.ConfirmDialog).toBeDefined();
+    expect(ui.Divider).toBeDefined();
+    expect(ui.EmojiPicker).toBeDefined();
+    expect(ui.Input).toBeDefined();
+    expect(ui.Screen).toBeDefined();
+    expect(ui.SectionLabel).toBeDefined();
+    expect(ui.SegmentedControl).toBeDefined();
+    expect(ui.StickerBadge).toBeDefined();
+    expect(ui.TintPicker).toBeDefined();
   });
 });

@@ -106,6 +106,7 @@ npm run db:push
 npm run lint          # 代码检查
 npm run typecheck     # 类型检查
 npm test              # 运行测试
+npm run test:coverage # 覆盖率统计（含阈值检查）
 npm run test:watch    # 测试监听模式
 npm run commit        # 交互式提交（Commitizen）
 ```

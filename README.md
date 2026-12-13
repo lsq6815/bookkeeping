@@ -1,5 +1,7 @@
 # 记账应用
 
+[![CI](https://github.com/lsq6815/bookkeeping/actions/workflows/ci.yml/badge.svg)](https://github.com/lsq6815/bookkeeping/actions/workflows/ci.yml)
+
 一款基于 React Native + Expo 构建的轻量级个人记账应用，支持收入与支出的记录、分类和管理。
 
 ## 功能特性
@@ -34,7 +36,7 @@
 
 ```bash
 # 克隆仓库
-git clone <repo-url>
+git clone https://github.com/lsq6815/bookkeeping.git
 cd bookkeeping
 
 # 安装依赖
@@ -146,4 +148,4 @@ eas build --profile production
 
 ## 许可证
 
-私有项目，未经授权不得使用。
+本项目基于 [MIT 许可证](LICENSE) 开源。

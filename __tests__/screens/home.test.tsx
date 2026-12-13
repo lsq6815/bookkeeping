@@ -1,4 +1,9 @@
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import {
+  fireEvent,
+  render,
+  userEvent,
+  waitFor,
+} from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import HomeScreen, { greetingForHour } from '@/app/(tabs)/index';
@@ -127,6 +132,7 @@ describe('HomeScreen', () => {
     await findByText('餐饮');
     fireEvent(getByRole('button', { name: /餐饮/ }), 'longPress');
 
+    expect(mockPush).not.toHaveBeenCalled();
     expect(getByText('删除这笔账单？')).toBeTruthy();
     fireEvent.press(getByRole('button', { name: '删除' }));
 
@@ -146,7 +152,7 @@ describe('HomeScreen', () => {
     const { findByText, getByRole } = render(<HomeScreen />);
 
     await findByText('餐饮');
-    fireEvent.press(getByRole('button', { name: /餐饮/ }));
+    await userEvent.press(getByRole('button', { name: /餐饮/ }));
 
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/transaction/edit',

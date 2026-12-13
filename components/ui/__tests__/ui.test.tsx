@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, userEvent } from '@testing-library/react-native';
 import { AppText } from '../AppText';
 import { AmountText } from '../AmountText';
 import { Button } from '../Button';
@@ -230,7 +230,7 @@ describe('TransactionItem', () => {
     expect(onLongPress).toHaveBeenCalledTimes(1);
   });
 
-  it('点按触发编辑回调', () => {
+  it('点按触发编辑回调', async () => {
     const onPress = jest.fn();
     const onLongPress = jest.fn();
     const { getByRole } = render(
@@ -241,7 +241,7 @@ describe('TransactionItem', () => {
       />
     );
 
-    fireEvent.press(getByRole('button'));
+    await userEvent.press(getByRole('button'));
 
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(onLongPress).not.toHaveBeenCalled();

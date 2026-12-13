@@ -6,6 +6,7 @@ import { loadCategories } from '@/lib/load-categories';
 
 jest.mock('@/lib/db', () => ({
   db: { name: 'fake-db' },
+  warmUpDatabase: jest.fn().mockResolvedValue(undefined),
 }));
 
 jest.mock('@/lib/load-categories', () => ({

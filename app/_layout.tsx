@@ -1,12 +1,12 @@
 import '../global.css';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Platform, ActivityIndicator, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, View } from 'react-native';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { useFonts } from '@expo-google-fonts/zcool-kuaile/useFonts';
 import { ZCOOLKuaiLe_400Regular } from '@expo-google-fonts/zcool-kuaile/400Regular';
-import { db } from '@/lib/db';
+import { db, warmUpDatabase } from '@/lib/db';
 import migrations from '@/lib/db/migrations/migrations';
 import { loadCategories } from '@/lib/load-categories';
 import { colors, fontFamily } from '@/lib/theme';
@@ -26,7 +26,7 @@ function BootScreen() {
   );
 }
 
-export default function RootLayout() {
+function AppLayout() {
   const { success, error } = useMigrations(db, migrations);
   const [fontsLoaded, fontError] = useFonts({ ZCOOLKuaiLe_400Regular });
 
@@ -75,4 +75,37 @@ export default function RootLayout() {
       </Stack>
     </>
   );
+}
+
+export default function RootLayout() {
+  const [databaseReady, setDatabaseReady] = useState(
+    Platform.OS !== 'web'
+  );
+
+  useEffect(() => {
+    if (databaseReady) {
+      return;
+    }
+
+    let cancelled = false;
+    void warmUpDatabase()
+      .catch(() => {
+        // 预热失败时继续挂载，让迁移过程统一处理数据库错误
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setDatabaseReady(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [databaseReady]);
+
+  if (!databaseReady) {
+    return <BootScreen />;
+  }
+
+  return <AppLayout />;
 }

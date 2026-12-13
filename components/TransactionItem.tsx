@@ -1,7 +1,12 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import {
+  AmountText,
+  AppText,
+} from '@/components/ui';
 import type { Transaction } from '@/lib/db/schema';
 import { getCategoryMeta } from '@/lib/constants/categories';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { getCategoryTint, shadows } from '@/lib/theme';
+import { formatDate } from '@/lib/utils';
 
 interface TransactionItemProps {
   transaction: Transaction;
@@ -17,30 +22,41 @@ export function TransactionItem({
 
   return (
     <Pressable
-      className="mx-4 mb-2 flex-row items-center rounded-xl bg-white p-4"
+      className="mx-page mb-3 flex-row items-center rounded-lg border border-cream-200 bg-white p-4"
+      style={({ pressed }) => [
+        shadows.card,
+        pressed ? { opacity: 0.88, transform: [{ scale: 0.99 }] } : null,
+      ]}
       onLongPress={onLongPress}
-      accessibilityLabel={`${category.label} ${formatCurrency(transaction.amount)}`}
+      accessibilityRole="button"
+      accessibilityLabel={`${category.label} ${isIncome ? '收入' : '支出'} ${transaction.amount} 元`}
+      accessibilityHint="长按可删除这笔账单"
     >
-      <View className="h-10 w-10 items-center justify-center rounded-full bg-gray-100">
-        <Text className="text-lg">{category.emoji}</Text>
+      <View
+        className="h-11 w-11 items-center justify-center rounded-full"
+        style={{ backgroundColor: getCategoryTint(transaction.category) }}
+      >
+        <AppText className="text-lg">{category.emoji}</AppText>
       </View>
       <View className="ml-3 flex-1">
-        <Text className="text-base font-medium text-gray-900">
+        <AppText variant="body" className="font-semibold">
           {category.label}
-        </Text>
-        <Text className="mt-0.5 text-xs text-gray-400">
+        </AppText>
+        <AppText
+          variant="caption"
+          tone="muted"
+          className="mt-0.5"
+          numberOfLines={1}
+        >
           {transaction.description ? `${transaction.description} · ` : ''}
           {formatDate(transaction.date)}
-        </Text>
+        </AppText>
       </View>
-      <Text
-        className={`text-base font-semibold ${
-          isIncome ? 'text-emerald-600' : 'text-red-500'
-        }`}
-      >
-        {isIncome ? '+' : '-'}
-        {formatCurrency(transaction.amount)}
-      </Text>
+      <AmountText
+        amount={transaction.amount}
+        type={isIncome ? 'income' : 'expense'}
+        signed
+      />
     </Pressable>
   );
 }

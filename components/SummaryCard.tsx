@@ -1,5 +1,11 @@
-import { Text, View } from 'react-native';
-import { formatCurrency } from '@/lib/utils';
+import { View } from 'react-native';
+import {
+  AmountText,
+  AppText,
+  Card,
+  Divider,
+  StickerBadge,
+} from '@/components/ui';
 
 interface SummaryCardProps {
   income: number;
@@ -8,17 +14,42 @@ interface SummaryCardProps {
 
 export function SummaryCard({ income, expense }: SummaryCardProps) {
   return (
-    <View className="mx-4 mt-4 rounded-2xl bg-gray-900 p-5">
-      <Text className="text-sm text-gray-400">本月支出</Text>
-      <Text className="mt-1 text-3xl font-bold text-white">
-        {formatCurrency(expense)}
-      </Text>
-      <View className="mt-4 flex-row items-center">
-        <Text className="text-sm text-gray-400">本月收入</Text>
-        <Text className="ml-2 text-base font-semibold text-emerald-400">
-          {formatCurrency(income)}
-        </Text>
-      </View>
+    <View className="mx-page mt-4">
+      <Card className="relative overflow-visible">
+        <View
+          className="absolute -top-2 left-6 h-4 w-20 rounded-sm bg-butter-300 opacity-80"
+          style={{ transform: [{ rotate: '-3deg' }] }}
+        />
+        <View className="flex-row items-center justify-between">
+          <AppText variant="label" tone="secondary">
+            本月支出
+          </AppText>
+          <StickerBadge label="本月" tone="butter" rotate />
+        </View>
+        <AmountText
+          amount={expense}
+          type="expense"
+          size="lg"
+          className="mt-2"
+        />
+        <Divider dashed />
+        <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center rounded-full bg-mint-100 px-3 py-1.5">
+            <AppText variant="caption" tone="secondary">
+              收入
+            </AppText>
+            <AmountText
+              amount={income}
+              type="income"
+              size="sm"
+              className="ml-2"
+            />
+          </View>
+          <AppText variant="caption" tone="muted">
+            每一笔都算数
+          </AppText>
+        </View>
+      </Card>
     </View>
   );
 }

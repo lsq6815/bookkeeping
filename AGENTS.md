@@ -28,6 +28,7 @@ npx expo start
 | 代码检查 | `npm run lint` |
 | 类型检查 | `npm run typecheck` |
 | 单元测试 | `npm test` |
+| UI Harness 检查 | `npm run ui:check` |
 | 预构建（导出原生代码） | `npx expo prebuild` |
 | 构建应用商店版本 | `eas build --platform [ios\|android]` |
 | 热更新 | `eas update --branch [preview\|production]` |
@@ -48,6 +49,11 @@ app/                    # Expo Router 页面（基于文件的路由）
   (tabs)/               # Tab 分组
   _layout.tsx           # 根布局
 components/             # 共享 UI 组件
+  ui/                   # 基础 UI 组件（AppText/Button/Card/Input 等）
+theme/                  # 设计 token（JSON，Tailwind 与 RN 共用）
+docs/ui/                # UI Harness 说明与视觉验收截图
+.kimi-code/skills/      # 项目级 skill（按需视觉验收）
+DESIGN.md               # UI 唯一事实来源（SSOT）
 hooks/                  # 自定义 React Hooks
 lib/                    # 工具函数、数据库配置、API 客户端
   db/                   # Drizzle 数据表和迁移文件
@@ -112,21 +118,34 @@ maestro test flows/<test>.yaml
 
 ## 代码质量检查（强制）
 
-**完成需求或编写代码后，必须依次运行以下三项检查，全部通过才算完成：**
+**完成需求或编写代码后，必须依次运行以下检查，全部通过才算完成：**
 
 ```bash
-# 1. Linter 检查
+# 1. UI 规则扫描
+node scripts/check-ui-rules.mjs
+
+# 2. Linter 检查
 npm run lint
 
-# 2. 类型检查
+# 3. 类型检查
 npm run typecheck
 
-# 3. 单元测试
+# 4. 单元测试
 npm test
 ```
 
+- 涉及 UI 时直接运行 `npm run ui:check`，它已包含以上四项。
 - 如果任一检查失败，必须修复后再重新运行全部检查
 - 不允许在 lint 错误、类型错误或测试失败的情况下提交代码
+
+## UI/UX Harness（强制）
+
+- **先读 `DESIGN.md`**，再改任何页面、组件、颜色、字号或间距。
+- **只用语义 token 与基础组件**：颜色来自 `theme/tokens.json`，文字用 `AppText`，输入用 `Input`，按钮用 `Button`；禁止 `gray/slate/zinc/neutral/stone` 色系与任意 hex。
+- **新组件必须登记**：从 `components/ui/index.ts` 导出，并在 `app/design-system.tsx` 展示全部状态。
+- **页面只组合，不造样式**：业务页面不直接写颜色/字号；需要新模式时先加 token 或组件。
+- **完成前跑 `npm run ui:check`**；视觉验收（模拟器/真机/Web 截图）不纳入常态检查，按需调用 `.kimi-code/skills/ui-visual-harness`。
+- 详细规则、组件清单与验收清单见 `DESIGN.md`，Harness 用法见 `docs/ui/HARNESS.md`。
 
 ## Git 提交规范
 

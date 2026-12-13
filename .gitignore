@@ -42,3 +42,6 @@ yarn-error.*
 
 # 架构图工具产物
 /.archify/
+
+# 临时文件
+.tmp/

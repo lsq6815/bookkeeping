@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { View } from 'react-native';
+import { AppText, Button } from '@/components/ui';
 
 interface EmptyStateProps {
   onPress: () => void;
@@ -6,15 +7,19 @@ interface EmptyStateProps {
 
 export function EmptyState({ onPress }: EmptyStateProps) {
   return (
-    <View className="flex-1 items-center justify-center py-24">
-      <Text className="text-5xl">📒</Text>
-      <Text className="mt-4 text-base text-gray-500">还没有账单</Text>
-      <Pressable
-        className="mt-6 rounded-full bg-gray-900 px-6 py-3"
-        onPress={onPress}
-      >
-        <Text className="text-sm font-semibold text-white">记一笔</Text>
-      </Pressable>
+    <View className="flex-1 items-center justify-center px-page py-20">
+      <View className="relative mb-6">
+        <View className="h-28 w-28 items-center justify-center rounded-full border border-dashed border-cream-300 bg-cream-100">
+          <AppText className="text-5xl">📒</AppText>
+        </View>
+        <View className="absolute -right-2 -top-1 h-6 w-6 rounded-full bg-peach-100" />
+        <View className="absolute -left-3 bottom-2 h-4 w-4 rounded-full bg-butter-300" />
+      </View>
+      <AppText variant="title">还没有账单</AppText>
+      <AppText variant="caption" tone="muted" className="mt-2 text-center">
+        从第一笔开始，记录生活里的小确幸
+      </AppText>
+      <Button label="记一笔" onPress={onPress} className="mt-6" />
     </View>
   );
 }

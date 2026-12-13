@@ -1,22 +1,28 @@
 import { useState } from 'react';
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  AppText,
+  Button,
+  Chip,
+  Input,
+  Screen,
+  SectionLabel,
+} from '@/components/ui';
 import { addTransaction } from '@/lib/api/transactions';
 import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
   type TransactionType,
 } from '@/lib/constants/categories';
+import { shadows } from '@/lib/theme';
 import { parseAmount } from '@/lib/utils';
 import { useTransactionStore } from '@/stores/transactions';
+
+const TYPE_OPTIONS: { value: TransactionType; label: string }[] = [
+  { value: 'expense', label: '支出' },
+  { value: 'income', label: '收入' },
+];
 
 export default function NewTransactionScreen() {
   const router = useRouter();
@@ -76,102 +82,90 @@ export default function NewTransactionScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50" edges={['bottom']}>
+    <Screen edges={['bottom']}>
       <ScrollView
-        className="flex-1 px-4"
-        contentContainerStyle={{ paddingBottom: 32 }}
+        className="flex-1 px-page"
+        contentContainerStyle={{ paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="mt-4 flex-row rounded-xl bg-gray-200 p-1">
-          <Pressable
-            className={`flex-1 items-center rounded-lg py-2 ${
-              type === 'expense' ? 'bg-white' : 'bg-transparent'
-            }`}
-            onPress={() => handleChangeType('expense')}
-          >
-            <Text
-              className={`text-sm font-semibold ${
-                type === 'expense' ? 'text-gray-900' : 'text-gray-500'
-              }`}
-            >
-              支出
-            </Text>
-          </Pressable>
-          <Pressable
-            className={`flex-1 items-center rounded-lg py-2 ${
-              type === 'income' ? 'bg-white' : 'bg-transparent'
-            }`}
-            onPress={() => handleChangeType('income')}
-          >
-            <Text
-              className={`text-sm font-semibold ${
-                type === 'income' ? 'text-gray-900' : 'text-gray-500'
-              }`}
-            >
-              收入
-            </Text>
-          </Pressable>
-        </View>
-
-        <Text className="mt-6 text-sm text-gray-500">金额</Text>
-        <TextInput
-          className="mt-2 rounded-xl bg-white px-4 py-4 text-3xl font-bold text-gray-900"
-          value={amount}
-          onChangeText={setAmount}
-          placeholder="0.00"
-          placeholderTextColor="#9CA3AF"
-          keyboardType="decimal-pad"
-        />
-
-        <Text className="mt-6 text-sm text-gray-500">分类</Text>
-        <View className="mt-2 flex-row flex-wrap justify-between">
-          {categories.map((item) => {
-            const isSelected = item.id === category;
+        <View className="mt-4 flex-row rounded-full border border-cream-200 bg-cream-100 p-1">
+          {TYPE_OPTIONS.map((option) => {
+            const isActive = option.value === type;
             return (
               <Pressable
-                key={item.id}
-                className={`mb-3 w-[31%] items-center rounded-xl border py-3 ${
-                  isSelected
-                    ? 'border-gray-900 bg-gray-900'
-                    : 'border-gray-200 bg-white'
+                key={option.value}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isActive }}
+                onPress={() => handleChangeType(option.value)}
+                className={`flex-1 items-center rounded-full py-2.5 ${
+                  isActive ? 'bg-white' : 'bg-transparent'
                 }`}
-                onPress={() => setCategory(item.id)}
+                style={isActive ? shadows.sticker : undefined}
               >
-                <Text className="text-xl">{item.emoji}</Text>
-                <Text
-                  className={`mt-1 text-xs ${
-                    isSelected ? 'text-white' : 'text-gray-700'
-                  }`}
+                <AppText
+                  variant="body"
+                  tone={isActive ? 'primary' : 'muted'}
+                  className={isActive ? 'font-semibold' : ''}
                 >
-                  {item.label}
-                </Text>
+                  {option.label}
+                </AppText>
               </Pressable>
             );
           })}
         </View>
 
-        <Text className="mt-3 text-sm text-gray-500">备注</Text>
-        <TextInput
-          className="mt-2 rounded-xl bg-white px-4 py-3 text-base text-gray-900"
-          value={description}
-          onChangeText={setDescription}
-          placeholder="添加备注（可选）"
-          placeholderTextColor="#9CA3AF"
-          maxLength={50}
-        />
+        <View className="mt-6">
+          <SectionLabel hint="必填">金额</SectionLabel>
+          <Input
+            size="lg"
+            className="mt-2"
+            value={amount}
+            onChangeText={setAmount}
+            placeholder="0.00"
+            keyboardType="decimal-pad"
+            accessibilityLabel="金额"
+          />
+        </View>
 
-        <Pressable
-          className={`mt-8 items-center rounded-xl py-4 ${
-            isSaving ? 'bg-gray-400' : 'bg-gray-900'
-          }`}
+        <View className="mt-6">
+          <SectionLabel>分类</SectionLabel>
+          <View className="mt-2 flex-row flex-wrap justify-between">
+            {categories.map((item) => (
+              <Chip
+                key={item.id}
+                className="mb-3 w-[31%]"
+                label={item.label}
+                emoji={item.emoji}
+                selected={item.id === category}
+                onPress={() => setCategory(item.id)}
+              />
+            ))}
+          </View>
+        </View>
+
+        <View className="mt-3">
+          <SectionLabel>备注</SectionLabel>
+          <Input
+            className="mt-2"
+            value={description}
+            onChangeText={setDescription}
+            placeholder="添加备注（可选）"
+            maxLength={50}
+            accessibilityLabel="备注"
+          />
+        </View>
+
+        <Button
+          label={isSaving ? '保存中…' : '保存'}
+          loading={isSaving}
+          size="lg"
+          className="mt-8"
           onPress={handleSave}
-          disabled={isSaving}
-        >
-          <Text className="text-base font-semibold text-white">
-            {isSaving ? '保存中…' : '保存'}
-          </Text>
-        </Pressable>
+        />
+        <AppText variant="caption" tone="muted" className="mt-4 text-center">
+          记完这一笔，继续好好生活
+        </AppText>
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }

@@ -1,13 +1,35 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, Pressable, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/EmptyState';
 import { SummaryCard } from '@/components/SummaryCard';
 import { TransactionItem } from '@/components/TransactionItem';
+import {
+  AppText,
+  Screen,
+  SectionLabel,
+  StickerBadge,
+} from '@/components/ui';
 import { deleteTransaction, getTransactions } from '@/lib/api/transactions';
+import { shadows } from '@/lib/theme';
 import { getMonthlyTotals } from '@/lib/utils';
 import { useTransactionStore } from '@/stores/transactions';
+
+function greetingForHour(hour: number): string {
+  if (hour < 6) {
+    return '夜深了';
+  }
+  if (hour < 11) {
+    return '早上好';
+  }
+  if (hour < 14) {
+    return '中午好';
+  }
+  if (hour < 18) {
+    return '下午好';
+  }
+  return '晚上好';
+}
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -76,14 +98,40 @@ export default function HomeScreen() {
     [transactions]
   );
 
+  const now = useMemo(() => new Date(), []);
+  const dateLabel = `${now.getMonth() + 1}月${now.getDate()}日`;
+
   return (
-    <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
-      <View className="px-4 pb-1 pt-2">
-        <Text className="text-2xl font-bold text-gray-900">账单</Text>
+    <Screen edges={['top']}>
+      <View className="flex-row items-start justify-between px-page pt-2">
+        <View>
+          <AppText variant="caption" tone="muted">
+            {dateLabel} · {greetingForHour(now.getHours())}
+          </AppText>
+          <AppText variant="display" className="mt-1">
+            小账本
+          </AppText>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="打开设计系统"
+          onPress={() => router.push('/design-system')}
+          hitSlop={12}
+        >
+          <StickerBadge label="设计系统" tone="peach" rotate />
+        </Pressable>
       </View>
+
       <SummaryCard income={income} expense={expense} />
+
+      <View className="mt-6 px-page">
+        <SectionLabel hint={`${sortedTransactions.length} 笔`}>
+          最近账单
+        </SectionLabel>
+      </View>
+
       <FlatList
-        className="mt-4 flex-1"
+        className="mt-1 flex-1"
         data={sortedTransactions}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
@@ -95,25 +143,35 @@ export default function HomeScreen() {
         contentContainerStyle={
           sortedTransactions.length === 0
             ? { flexGrow: 1 }
-            : { paddingBottom: 96 }
+            : { paddingBottom: 112 }
         }
         ListEmptyComponent={
           isLoading ? (
             <View className="flex-1 items-center justify-center">
-              <Text className="text-sm text-gray-400">加载中…</Text>
+              <AppText variant="caption" tone="muted">
+                正在翻开小账本…
+              </AppText>
             </View>
           ) : (
             <EmptyState onPress={() => router.push('/transaction/new')} />
           )
         }
       />
+
       <Pressable
-        className="absolute bottom-6 right-6 h-14 w-14 items-center justify-center rounded-full bg-gray-900"
+        className="absolute bottom-6 right-6 h-16 w-16 items-center justify-center rounded-full bg-peach-500"
+        style={({ pressed }) => [
+          shadows.floating,
+          pressed ? { transform: [{ scale: 0.95 }], opacity: 0.9 } : null,
+        ]}
         onPress={() => router.push('/transaction/new')}
+        accessibilityRole="button"
         accessibilityLabel="记一笔"
       >
-        <Text className="text-2xl text-white">＋</Text>
+        <AppText variant="display" tone="inverse">
+          ＋
+        </AppText>
       </Pressable>
-    </SafeAreaView>
+    </Screen>
   );
 }

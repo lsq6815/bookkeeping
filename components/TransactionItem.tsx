@@ -11,11 +11,13 @@ import { useCategoryStore } from '@/stores/categories';
 
 interface TransactionItemProps {
   transaction: Transaction;
+  onPress: () => void;
   onLongPress: () => void;
 }
 
 export function TransactionItem({
   transaction,
+  onPress,
   onLongPress,
 }: TransactionItemProps) {
   const categories = useCategoryStore((state) => state.categories);
@@ -33,10 +35,11 @@ export function TransactionItem({
         shadows.card,
         pressed ? { opacity: 0.88, transform: [{ scale: 0.99 }] } : null,
       ]}
+      onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={`${category.label} ${isIncome ? '收入' : '支出'} ${transaction.amount} 元`}
-      accessibilityHint="长按可删除这笔账单"
+      accessibilityHint="点按可编辑，长按可删除"
     >
       <View
         className="h-11 w-11 items-center justify-center rounded-full"

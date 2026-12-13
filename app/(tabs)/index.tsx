@@ -138,6 +138,12 @@ export default function HomeScreen() {
         renderItem={({ item }) => (
           <TransactionItem
             transaction={item}
+            onPress={() =>
+              router.push({
+                pathname: '/transaction/edit',
+                params: { id: String(item.id) },
+              })
+            }
             onLongPress={() => handleDelete(item.id)}
           />
         )}

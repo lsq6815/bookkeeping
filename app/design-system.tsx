@@ -317,7 +317,11 @@ export default function DesignSystemScreen() {
         </Section>
 
         <Section title="账单条目" padded={false}>
-          <TransactionItem transaction={demoTransaction} onLongPress={() => {}} />
+          <TransactionItem
+            transaction={demoTransaction}
+            onPress={() => {}}
+            onLongPress={() => {}}
+          />
         </Section>
 
         <Section title="确认弹窗">

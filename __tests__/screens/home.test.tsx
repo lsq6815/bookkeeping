@@ -138,6 +138,22 @@ describe('HomeScreen', () => {
     );
   });
 
+  it('点按账单进入编辑页并带上 id', async () => {
+    (getTransactions as jest.Mock).mockResolvedValue([
+      makeTransaction({ id: 7, amount: 100 }),
+    ]);
+
+    const { findByText, getByRole } = render(<HomeScreen />);
+
+    await findByText('餐饮');
+    fireEvent.press(getByRole('button', { name: /餐饮/ }));
+
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/transaction/edit',
+      params: { id: '7' },
+    });
+  });
+
   it('加载失败时弹出错误提示', async () => {
     (getTransactions as jest.Mock).mockRejectedValue(
       new Error('数据库开小差')

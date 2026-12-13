@@ -205,6 +205,7 @@ describe('TransactionItem', () => {
     const { getByText, getByRole } = render(
       <TransactionItem
         transaction={mockTransaction}
+        onPress={jest.fn()}
         onLongPress={onLongPress}
       />
     );
@@ -219,6 +220,7 @@ describe('TransactionItem', () => {
     const { getByRole } = render(
       <TransactionItem
         transaction={mockTransaction}
+        onPress={jest.fn()}
         onLongPress={onLongPress}
       />
     );
@@ -226,6 +228,23 @@ describe('TransactionItem', () => {
     fireEvent(getByRole('button'), 'longPress');
 
     expect(onLongPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('点按触发编辑回调', () => {
+    const onPress = jest.fn();
+    const onLongPress = jest.fn();
+    const { getByRole } = render(
+      <TransactionItem
+        transaction={mockTransaction}
+        onPress={onPress}
+        onLongPress={onLongPress}
+      />
+    );
+
+    fireEvent.press(getByRole('button'));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onLongPress).not.toHaveBeenCalled();
   });
 });
 

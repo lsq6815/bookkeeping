@@ -6,7 +6,7 @@ import {
 import type { Transaction } from '@/lib/db/schema';
 import { resolveCategory } from '@/lib/constants/categories';
 import { getCategoryTint, shadows } from '@/lib/theme';
-import { formatDate } from '@/lib/utils';
+import { formatAmount, formatDate } from '@/lib/utils';
 import { useCategoryStore } from '@/stores/categories';
 
 interface TransactionItemProps {
@@ -38,7 +38,7 @@ export function TransactionItem({
       onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
-      accessibilityLabel={`${category.label} ${isIncome ? '收入' : '支出'} ${transaction.amount} 元`}
+      accessibilityLabel={`${category.label} ${isIncome ? '收入' : '支出'} ${formatAmount(transaction.amount)} 元`}
       accessibilityHint="点按可编辑，长按可删除"
     >
       <View

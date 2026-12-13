@@ -14,9 +14,13 @@ export function parseAmount(input: string): number | null {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
+export function formatAmount(amount: number): string {
+  return Math.abs(amount).toFixed(2);
+}
+
 export function formatCurrency(amount: number): string {
   const sign = amount < 0 ? '-' : '';
-  return `${sign}¥${Math.abs(amount).toFixed(2)}`;
+  return `${sign}¥${formatAmount(amount)}`;
 }
 
 export function formatDate(date: Date): string {

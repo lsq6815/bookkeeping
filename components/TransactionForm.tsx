@@ -19,7 +19,7 @@ import {
 import type { TransactionType } from '@/lib/constants/categories';
 import type { Transaction } from '@/lib/db/schema';
 import { loadCategories } from '@/lib/load-categories';
-import { parseAmount } from '@/lib/utils';
+import { formatAmount, parseAmount } from '@/lib/utils';
 import { useCategoryStore } from '@/stores/categories';
 import { useTransactionStore } from '@/stores/transactions';
 
@@ -48,7 +48,7 @@ export function TransactionForm({ transaction }: TransactionFormProps) {
     transaction?.type ?? 'expense'
   );
   const [amount, setAmount] = useState(
-    transaction ? String(transaction.amount) : ''
+    transaction ? formatAmount(transaction.amount) : ''
   );
   const [category, setCategory] = useState(transaction?.category ?? '');
   const [description, setDescription] = useState(

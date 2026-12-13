@@ -1,5 +1,6 @@
 import type { Transaction } from '@/lib/db/schema';
 import {
+  formatAmount,
   formatCurrency,
   formatDate,
   getMonthlyTotals,
@@ -37,6 +38,18 @@ describe('parseAmount', () => {
   it('拒绝零和负数', () => {
     expect(parseAmount('0')).toBeNull();
     expect(parseAmount('-5')).toBeNull();
+  });
+});
+
+describe('formatAmount', () => {
+  it('固定两位小数且不带货币符号', () => {
+    expect(formatAmount(12)).toBe('12.00');
+    expect(formatAmount(12.5)).toBe('12.50');
+    expect(formatAmount(1234.567)).toBe('1234.57');
+  });
+
+  it('负金额只保留数值', () => {
+    expect(formatAmount(-8)).toBe('8.00');
   });
 });
 

@@ -89,7 +89,7 @@ describe('EditTransactionScreen', () => {
       <EditTransactionScreen />
     );
 
-    expect(getByLabelText('金额').props.value).toBe('28.5');
+    expect(getByLabelText('金额').props.value).toBe('28.50');
     expect(getByLabelText('备注').props.value).toBe('午餐');
 
     await findByRole('button', { name: '餐饮' });

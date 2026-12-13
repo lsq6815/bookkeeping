@@ -102,4 +102,43 @@ describe("useTransactionStore", () => {
   it("starts with an empty array", () => {
     expect(useTransactionStore.getState().transactions).toEqual([]);
   });
+
+  it("updateTransaction 按 id 替换记录", () => {
+    const updated: Transaction = {
+      ...mockTransaction,
+      amount: 120,
+      description: "晚餐",
+    };
+    const second: Transaction = {
+      ...mockTransaction,
+      id: 2,
+      amount: 50,
+    };
+
+    useTransactionStore
+      .getState()
+      .setTransactions([mockTransaction, second]);
+    useTransactionStore.getState().updateTransaction(updated);
+
+    expect(useTransactionStore.getState().transactions).toEqual([
+      updated,
+      second,
+    ]);
+  });
+
+  it("updateTransaction 对不存在的 id 不改变列表", () => {
+    const second: Transaction = { ...mockTransaction, id: 2 };
+
+    useTransactionStore
+      .getState()
+      .setTransactions([mockTransaction, second]);
+    useTransactionStore
+      .getState()
+      .updateTransaction({ ...mockTransaction, id: 999 });
+
+    expect(useTransactionStore.getState().transactions).toEqual([
+      mockTransaction,
+      second,
+    ]);
+  });
 });

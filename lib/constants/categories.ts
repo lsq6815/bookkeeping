@@ -1,37 +1,90 @@
+import type { Category, CategoryTint } from '@/lib/db/schema';
+
 export type TransactionType = 'income' | 'expense';
 
-export interface CategoryMeta {
+export const UNCATEGORIZED_ID = 'uncategorized';
+
+export const DEFAULT_CATEGORY_EMOJI = '🏷️';
+export const DEFAULT_CATEGORY_TINT: CategoryTint = 'cream';
+
+export const EMOJI_OPTIONS = [
+  '🏷️',
+  '🍜',
+  '🍔',
+  '☕',
+  '🍰',
+  '🍎',
+  '🚌',
+  '🚗',
+  '✈️',
+  '🛍️',
+  '👕',
+  '🏠',
+  '💡',
+  '📱',
+  '🎮',
+  '🎬',
+  '💊',
+  '🏥',
+  '📚',
+  '✏️',
+  '🐱',
+  '🎁',
+  '💰',
+  '📈',
+  '💵',
+  '📦',
+  '📝',
+] as const;
+
+export const CATEGORY_TINT_OPTIONS: { key: CategoryTint; label: string }[] = [
+  { key: 'peach', label: '蜜桃' },
+  { key: 'butter', label: '黄油' },
+  { key: 'mint', label: '薄荷' },
+  { key: 'berry', label: '莓果' },
+  { key: 'cream', label: '奶油' },
+];
+
+export interface ResolvedCategory {
   id: string;
   label: string;
   emoji: string;
+  tint: CategoryTint;
+  isSystem: boolean;
 }
 
-export const EXPENSE_CATEGORIES: CategoryMeta[] = [
-  { id: 'food', label: '餐饮', emoji: '🍜' },
-  { id: 'transport', label: '交通', emoji: '🚌' },
-  { id: 'shopping', label: '购物', emoji: '🛍️' },
-  { id: 'housing', label: '居住', emoji: '🏠' },
-  { id: 'entertainment', label: '娱乐', emoji: '🎮' },
-  { id: 'medical', label: '医疗', emoji: '💊' },
-  { id: 'other', label: '其他', emoji: '📦' },
-];
-
-export const INCOME_CATEGORIES: CategoryMeta[] = [
-  { id: 'salary', label: '工资', emoji: '💰' },
-  { id: 'bonus', label: '奖金', emoji: '🎁' },
-  { id: 'investment', label: '理财', emoji: '📈' },
-  { id: 'other', label: '其他', emoji: '💵' },
-];
-
-export const CATEGORIES: Record<TransactionType, CategoryMeta[]> = {
-  expense: EXPENSE_CATEGORIES,
-  income: INCOME_CATEGORIES,
+const UNCATEGORIZED_FALLBACK: ResolvedCategory = {
+  id: UNCATEGORIZED_ID,
+  label: '未分类',
+  emoji: '📝',
+  tint: 'cream',
+  isSystem: true,
 };
 
-export function getCategoryMeta(
+export function createCategoryId(): string {
+  const time = Date.now().toString(36);
+  const random = Math.random().toString(36).slice(2, 6);
+  return `custom-${time}-${random}`;
+}
+
+export function resolveCategory(
+  categories: readonly Category[],
   type: TransactionType,
   id: string
-): CategoryMeta {
-  const categories = CATEGORIES[type];
-  return categories.find((category) => category.id === id) ?? categories[categories.length - 1];
+): ResolvedCategory {
+  const category = categories.find(
+    (item) => item.type === type && item.id === id
+  );
+
+  if (!category) {
+    return UNCATEGORIZED_FALLBACK;
+  }
+
+  return {
+    id: category.id,
+    label: category.label,
+    emoji: category.emoji,
+    tint: category.tint,
+    isSystem: category.isSystem,
+  };
 }

@@ -38,6 +38,21 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="categories"
+        options={{
+          title: '分类',
+          tabBarIcon: ({ focused }) => (
+            <View
+              className={`h-8 w-8 items-center justify-center rounded-full ${
+                focused ? 'bg-peach-100' : 'bg-transparent'
+              }`}
+            >
+              <AppText className="text-lg">🏷️</AppText>
+            </View>
+          ),
+        }}
+      />
     </Tabs>
   );
 }

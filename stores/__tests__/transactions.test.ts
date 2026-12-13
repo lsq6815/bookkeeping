@@ -56,6 +56,49 @@ describe("useTransactionStore", () => {
     ]);
   });
 
+  it("reassignCategory 把匹配类型和旧分类的账单改为新分类", () => {
+    const otherExpense: Transaction = {
+      ...mockTransaction,
+      id: 2,
+      category: "other",
+    };
+
+    useTransactionStore
+      .getState()
+      .setTransactions([mockTransaction, otherExpense]);
+
+    useTransactionStore
+      .getState()
+      .reassignCategory("expense", "food", "uncategorized");
+
+    expect(useTransactionStore.getState().transactions).toEqual([
+      { ...mockTransaction, category: "uncategorized" },
+      otherExpense,
+    ]);
+  });
+
+  it("reassignCategory 不会改到另一收支类型的同 id 账单", () => {
+    const incomeOther: Transaction = {
+      ...mockTransaction,
+      id: 2,
+      type: "income",
+      category: "other",
+    };
+
+    useTransactionStore
+      .getState()
+      .setTransactions([mockTransaction, incomeOther]);
+
+    useTransactionStore
+      .getState()
+      .reassignCategory("income", "food", "uncategorized");
+
+    expect(useTransactionStore.getState().transactions).toEqual([
+      mockTransaction,
+      incomeOther,
+    ]);
+  });
+
   it("starts with an empty array", () => {
     expect(useTransactionStore.getState().transactions).toEqual([]);
   });

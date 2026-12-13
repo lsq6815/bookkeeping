@@ -2,11 +2,17 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { AmountText } from '../AmountText';
 import { Button } from '../Button';
 import { Chip } from '../Chip';
+import { ConfirmDialog } from '../ConfirmDialog';
+import { EmojiPicker } from '../EmojiPicker';
 import { Input } from '../Input';
+import { SegmentedControl } from '../SegmentedControl';
+import { TintPicker } from '../TintPicker';
+import { CategoryRow } from '@/components/CategoryRow';
 import { SummaryCard } from '@/components/SummaryCard';
 import { TransactionItem } from '@/components/TransactionItem';
 import { EmptyState } from '@/components/EmptyState';
-import type { Transaction } from '@/lib/db/schema';
+import type { Category, Transaction } from '@/lib/db/schema';
+import { useCategoryStore } from '@/stores/categories';
 
 const mockTransaction: Transaction = {
   id: 1,
@@ -18,6 +24,39 @@ const mockTransaction: Transaction = {
   createdAt: new Date(2026, 11, 13),
   updatedAt: new Date(2026, 11, 13),
 };
+
+const mockCategory: Category = {
+  id: 'food',
+  type: 'expense',
+  label: '餐饮',
+  emoji: '🍜',
+  tint: 'peach',
+  sortOrder: 100,
+  isSystem: false,
+  createdAt: new Date(2026, 11, 13),
+  updatedAt: new Date(2026, 11, 13),
+};
+
+const mockSystemCategory: Category = {
+  id: 'uncategorized',
+  type: 'expense',
+  label: '未分类',
+  emoji: '📝',
+  tint: 'cream',
+  sortOrder: 9999,
+  isSystem: true,
+  createdAt: new Date(2026, 11, 13),
+  updatedAt: new Date(2026, 11, 13),
+};
+
+beforeEach(() => {
+  useCategoryStore.setState({
+    categories: [mockCategory, mockSystemCategory],
+    isLoaded: true,
+    isLoading: false,
+    error: null,
+  });
+});
 
 describe('Button', () => {
   it('点击时触发 onPress', () => {
@@ -112,6 +151,34 @@ describe('Input', () => {
   });
 });
 
+describe('ConfirmDialog', () => {
+  it('展示标题与说明，并响应确认/取消', () => {
+    const onConfirm = jest.fn();
+    const onCancel = jest.fn();
+    const { getByText, getByRole } = render(
+      <ConfirmDialog
+        visible
+        title="删除这笔账单？"
+        message="删除后无法恢复"
+        confirmLabel="删除"
+        cancelLabel="再想想"
+        destructive
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+      />
+    );
+
+    expect(getByText('删除这笔账单？')).toBeTruthy();
+    expect(getByText('删除后无法恢复')).toBeTruthy();
+
+    fireEvent.press(getByRole('button', { name: '删除' }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+
+    fireEvent.press(getByRole('button', { name: '再想想' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('SummaryCard', () => {
   it('展示本月支出与收入', () => {
     const { getByText } = render(
@@ -165,5 +232,110 @@ describe('EmptyState', () => {
     fireEvent.press(getByRole('button', { name: '记一笔' }));
 
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('SegmentedControl', () => {
+  const options = [
+    { value: 'expense' as const, label: '支出' },
+    { value: 'income' as const, label: '收入' },
+  ];
+
+  it('暴露选中状态并响应切换', () => {
+    const onChange = jest.fn();
+    const { getByRole } = render(
+      <SegmentedControl
+        options={options}
+        value="expense"
+        onChange={onChange}
+      />
+    );
+
+    expect(
+      getByRole('button', { name: '支出' }).props.accessibilityState
+    ).toMatchObject({ selected: true });
+
+    fireEvent.press(getByRole('button', { name: '收入' }));
+
+    expect(onChange).toHaveBeenCalledWith('income');
+  });
+});
+
+describe('EmojiPicker', () => {
+  it('标记当前 emoji 并响应选择', () => {
+    const onChange = jest.fn();
+    const { getByRole } = render(
+      <EmojiPicker
+        value="🍜"
+        onChange={onChange}
+        options={['🍜', '🚌']}
+      />
+    );
+
+    expect(
+      getByRole('button', { name: '表情 🍜' }).props.accessibilityState
+    ).toMatchObject({ selected: true });
+
+    fireEvent.press(getByRole('button', { name: '表情 🚌' }));
+
+    expect(onChange).toHaveBeenCalledWith('🚌');
+  });
+});
+
+describe('TintPicker', () => {
+  it('标记当前底色并响应选择', () => {
+    const onChange = jest.fn();
+    const { getByRole } = render(
+      <TintPicker value="peach" onChange={onChange} />
+    );
+
+    expect(
+      getByRole('button', { name: '贴纸底色 蜜桃' }).props.accessibilityState
+    ).toMatchObject({ selected: true });
+
+    fireEvent.press(getByRole('button', { name: '贴纸底色 薄荷' }));
+
+    expect(onChange).toHaveBeenCalledWith('mint');
+  });
+});
+
+describe('CategoryRow', () => {
+  it('普通分类可编辑、可删除', () => {
+    const onEdit = jest.fn();
+    const onDelete = jest.fn();
+    const { getByText, getByRole } = render(
+      <CategoryRow
+        category={mockCategory}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />
+    );
+
+    expect(getByText('餐饮')).toBeTruthy();
+
+    fireEvent.press(getByRole('button', { name: '编辑餐饮分类' }));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+
+    fireEvent.press(getByRole('button', { name: '删除餐饮分类' }));
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('系统分类只展示标记，不提供编辑和删除', () => {
+    const { getByText, queryByRole } = render(
+      <CategoryRow
+        category={mockSystemCategory}
+        onEdit={() => {}}
+        onDelete={() => {}}
+      />
+    );
+
+    expect(getByText('未分类')).toBeTruthy();
+    expect(getByText('系统')).toBeTruthy();
+    expect(
+      queryByRole('button', { name: '编辑未分类分类' })
+    ).toBeNull();
+    expect(
+      queryByRole('button', { name: '删除未分类分类' })
+    ).toBeNull();
   });
 });

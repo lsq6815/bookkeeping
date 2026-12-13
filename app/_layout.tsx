@@ -1,4 +1,5 @@
 import '../global.css';
+import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
@@ -7,6 +8,7 @@ import { useFonts } from '@expo-google-fonts/zcool-kuaile/useFonts';
 import { ZCOOLKuaiLe_400Regular } from '@expo-google-fonts/zcool-kuaile/400Regular';
 import { db } from '@/lib/db';
 import migrations from '@/lib/db/migrations/migrations';
+import { loadCategories } from '@/lib/load-categories';
 import { colors, fontFamily } from '@/lib/theme';
 
 function BootScreen() {
@@ -27,6 +29,12 @@ function BootScreen() {
 export default function RootLayout() {
   const { success, error } = useMigrations(db, migrations);
   const [fontsLoaded, fontError] = useFonts({ ZCOOLKuaiLe_400Regular });
+
+  useEffect(() => {
+    if (success) {
+      void loadCategories();
+    }
+  }, [success]);
 
   if (error || fontError) {
     return <BootScreen />;
@@ -55,6 +63,10 @@ export default function RootLayout() {
         <Stack.Screen
           name="transaction/new"
           options={{ presentation: 'modal', title: '记一笔' }}
+        />
+        <Stack.Screen
+          name="category/edit"
+          options={{ presentation: 'modal', title: '分类' }}
         />
         <Stack.Screen
           name="design-system"

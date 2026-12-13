@@ -6,6 +6,11 @@ interface TransactionStore {
   setTransactions: (transactions: Transaction[]) => void;
   addTransaction: (transaction: Transaction) => void;
   removeTransaction: (id: number) => void;
+  reassignCategory: (
+    type: Transaction['type'],
+    fromId: string,
+    toId: string
+  ) => void;
 }
 
 export const useTransactionStore = create<TransactionStore>((set) => ({
@@ -18,5 +23,13 @@ export const useTransactionStore = create<TransactionStore>((set) => ({
   removeTransaction: (id) =>
     set((state) => ({
       transactions: state.transactions.filter((t) => t.id !== id),
+    })),
+  reassignCategory: (type, fromId, toId) =>
+    set((state) => ({
+      transactions: state.transactions.map((transaction) =>
+        transaction.type === type && transaction.category === fromId
+          ? { ...transaction, category: toId }
+          : transaction
+      ),
     })),
 }));

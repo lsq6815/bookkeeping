@@ -1,4 +1,5 @@
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
+import type { CategoryTint } from '@/lib/db/schema';
 import tokens from '@/theme/tokens.json';
 
 export const colors = tokens.colors;
@@ -42,21 +43,20 @@ export const shadows: Record<'card' | 'floating' | 'sticker', ViewStyle> = {
   })!,
 };
 
-export const categoryTint: Record<string, string> = {
-  food: colors.peach[100],
-  transport: colors.butter[100],
-  shopping: colors.berry[100],
-  housing: colors.cream[100],
-  entertainment: colors.mint[100],
-  medical: colors.berry[100],
-  other: colors.cream[200],
-  salary: colors.butter[100],
-  bonus: colors.peach[100],
-  investment: colors.mint[100],
+export const categoryTintColors: Record<CategoryTint, string> = {
+  peach: colors.peach[100],
+  butter: colors.butter[100],
+  mint: colors.mint[100],
+  berry: colors.berry[100],
+  cream: colors.cream[100],
 };
 
-export function getCategoryTint(category: string): string {
-  return categoryTint[category] ?? colors.cream[100];
+export function getCategoryTint(tint?: string | null): string {
+  if (tint && tint in categoryTintColors) {
+    return categoryTintColors[tint as CategoryTint];
+  }
+
+  return colors.cream[100];
 }
 
 export const amountColor = {

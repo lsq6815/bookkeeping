@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import { CategoryRow } from '@/components/CategoryRow';
 import { EmptyState } from '@/components/EmptyState';
 import { SummaryCard } from '@/components/SummaryCard';
 import { TransactionItem } from '@/components/TransactionItem';
@@ -9,14 +11,19 @@ import {
   Button,
   Card,
   Chip,
+  ConfirmDialog,
   Divider,
+  EmojiPicker,
   Input,
   Screen,
   SectionLabel,
+  SegmentedControl,
   StickerBadge,
+  TintPicker,
+  type SegmentedOption,
   type StickerTone,
 } from '@/components/ui';
-import type { Transaction } from '@/lib/db/schema';
+import type { Category, CategoryTint, Transaction } from '@/lib/db/schema';
 import { colors, radius, shadows } from '@/lib/theme';
 
 const swatches = Object.entries(colors).flatMap(([family, palette]) =>
@@ -40,6 +47,35 @@ const demoTransaction: Transaction = {
   updatedAt: new Date(2026, 11, 13),
 };
 
+const demoCategory: Category = {
+  id: 'food',
+  type: 'expense',
+  label: '餐饮',
+  emoji: '🍜',
+  tint: 'peach',
+  sortOrder: 100,
+  isSystem: false,
+  createdAt: new Date(2026, 11, 13),
+  updatedAt: new Date(2026, 11, 13),
+};
+
+const demoSymbolCategory: Category = {
+  id: 'uncategorized',
+  type: 'expense',
+  label: '未分类',
+  emoji: '📝',
+  tint: 'cream',
+  sortOrder: 9999,
+  isSystem: true,
+  createdAt: new Date(2026, 11, 13),
+  updatedAt: new Date(2026, 11, 13),
+};
+
+const demoSegments: SegmentedOption<'expense' | 'income'>[] = [
+  { value: 'expense', label: '支出' },
+  { value: 'income', label: '收入' },
+];
+
 interface SectionProps {
   title: string;
   hint?: string;
@@ -57,6 +93,11 @@ function Section({ title, hint, padded = true, children }: SectionProps) {
 }
 
 export default function DesignSystemScreen() {
+  const [dialogVisible, setDialogVisible] = useState(false);
+  const [segment, setSegment] = useState<'expense' | 'income'>('expense');
+  const [emoji, setEmoji] = useState('🏷️');
+  const [tint, setTint] = useState<CategoryTint>('peach');
+
   return (
     <Screen edges={['bottom']}>
       <ScrollView
@@ -161,6 +202,11 @@ export default function DesignSystemScreen() {
               className="mb-2 mr-2"
             />
             <Button label="文字按钮" variant="ghost" className="mb-2 mr-2" />
+            <Button
+              label="危险文字"
+              variant="dangerGhost"
+              className="mb-2 mr-2"
+            />
             <Button label="小号" size="sm" className="mb-2 mr-2" />
             <Button label="大号" size="lg" className="mb-2 mr-2" />
             <Button label="禁用" disabled className="mb-2 mr-2" />
@@ -180,6 +226,36 @@ export default function DesignSystemScreen() {
               />
             ))}
           </View>
+        </Section>
+
+        <Section title="分段控件">
+          <SegmentedControl
+            className="mt-2"
+            options={demoSegments}
+            value={segment}
+            onChange={setSegment}
+          />
+        </Section>
+
+        <Section title="emoji 选择">
+          <EmojiPicker className="mt-2" value={emoji} onChange={setEmoji} />
+        </Section>
+
+        <Section title="贴纸底色">
+          <TintPicker className="mt-3" value={tint} onChange={setTint} />
+        </Section>
+
+        <Section title="分类条目" padded={false}>
+          <CategoryRow
+            category={demoCategory}
+            onEdit={() => {}}
+            onDelete={() => {}}
+          />
+          <CategoryRow
+            category={demoSymbolCategory}
+            onEdit={() => {}}
+            onDelete={() => {}}
+          />
         </Section>
 
         <Section title="手帐贴纸">
@@ -231,6 +307,9 @@ export default function DesignSystemScreen() {
             placeholder="0.00"
             keyboardType="decimal-pad"
           />
+          <AppText variant="caption" tone="danger" className="mt-2">
+            名称为空时的错误提示
+          </AppText>
         </Section>
 
         <Section title="汇总卡片" padded={false}>
@@ -241,12 +320,32 @@ export default function DesignSystemScreen() {
           <TransactionItem transaction={demoTransaction} onLongPress={() => {}} />
         </Section>
 
+        <Section title="确认弹窗">
+          <Button
+            label="打开删除确认"
+            variant="danger"
+            className="mt-2 self-start"
+            onPress={() => setDialogVisible(true)}
+          />
+        </Section>
+
         <Section title="空状态" padded={false}>
           <View className="h-80">
             <EmptyState onPress={() => {}} />
           </View>
         </Section>
       </ScrollView>
+
+      <ConfirmDialog
+        visible={dialogVisible}
+        title="删除这笔账单？"
+        message="删除后无法恢复，确定要和它说再见吗？"
+        confirmLabel="删除"
+        cancelLabel="再想想"
+        destructive
+        onCancel={() => setDialogVisible(false)}
+        onConfirm={() => setDialogVisible(false)}
+      />
     </Screen>
   );
 }

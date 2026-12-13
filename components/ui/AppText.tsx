@@ -15,7 +15,8 @@ export type AppTextTone =
   | 'muted'
   | 'inverse'
   | 'income'
-  | 'expense';
+  | 'expense'
+  | 'danger';
 
 export interface AppTextProps extends TextProps {
   variant?: AppTextVariant;
@@ -39,6 +40,7 @@ const toneClass: Record<AppTextTone, string> = {
   inverse: 'text-white',
   income: 'text-mint-500',
   expense: 'text-berry-500',
+  danger: 'text-danger-500',
 };
 
 const displayVariants: AppTextVariant[] = ['display', 'title', 'amount'];

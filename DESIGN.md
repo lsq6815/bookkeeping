@@ -107,11 +107,15 @@
 | `Card` | `components/ui/Card.tsx` | 卡片 | `solid/dashed/tinted/peach` 四种表面 |
 | `Button` | `components/ui/Button.tsx` | 所有按钮 | `primary/secondary/ghost`，带 loading/disabled |
 | `Chip` | `components/ui/Chip.tsx` | 分类选择 | 必须有 `selected` 可访问状态 |
+| `SegmentedControl` | `components/ui/SegmentedControl.tsx` | 支出/收入切换 | 必须有 `selected` 可访问状态 |
+| `EmojiPicker` | `components/ui/EmojiPicker.tsx` | 分类 emoji | 固定面板，选中为蜜桃浅底 + 蜜桃描边 |
+| `TintPicker` | `components/ui/TintPicker.tsx` | 分类贴纸底色 | 五选一，只能使用语义 token |
 | `Input` | `components/ui/Input.tsx` | 所有输入 | 金额用 `size="lg"`，普通输入用默认 |
 | `AmountText` | `components/ui/AmountText.tsx` | 金额 | `signed` 时显示 +/− |
 | `SectionLabel` | `components/ui/SectionLabel.tsx` | 小节标题 | 左侧蜜桃圆点 |
 | `StickerBadge` | `components/ui/StickerBadge.tsx` | 贴纸角标 | 文案不超过 6 个字 |
 | `Divider` | `components/ui/Divider.tsx` | 分隔 | 汇总卡用 `dashed` |
+| `ConfirmDialog` | `components/ui/ConfirmDialog.tsx` | 二次确认 | 删除等不可逆操作用 `destructive`，禁止用系统 `Alert` |
 
 业务组件：
 
@@ -119,6 +123,7 @@
 |---|---|
 | `SummaryCard` | 一屏唯一的大金额焦点；收入用薄荷胶囊；最多一个贴纸 |
 | `TransactionItem` | 分类 emoji 放在浅色圆形贴纸底；长按删除；必须有可访问标签 |
+| `CategoryRow` | 左侧贴纸 emoji + 名称；普通分类可点按编辑并有删除按钮；系统分类显示「系统」标记且无操作 |
 | `EmptyState` | 虚线圆 + emoji + 一句鼓励文案 + 一个主按钮 |
 
 新增组件必须：
@@ -141,9 +146,26 @@
 
 - 支出/收入用胶囊分段控件，选中项白底 + 轻阴影。
 - 金额使用 `Input size="lg"`，占满整行。
-- 分类使用三列 `Chip`，选中为蜜桃底白字。
+- 分类使用三列 `Chip`，选中为蜜桃底白字；分类来自数据库，加载失败时给出可读提示。
 - 备注可选，最多 50 字。
+- 键盘弹起时，备注输入框与保存按钮必须保持可见；输入框聚焦后自动滚动到底部。
 - 保存按钮大号、整行；加载时显示 loading，不允许重复提交。
+
+### 分类
+
+- 顶部：标题「分类」+ 支出/收入分段控件。
+- 列表按排序展示，未分类固定最后。
+- 普通分类点按进入编辑，右侧有删除按钮；系统分类只展示「系统」标记。
+- 删除前用 `ConfirmDialog` 说明受影响的账单数；确认后账单归入未分类。
+- 列表底部是「新建分类」主按钮。
+
+### 分类编辑
+
+- 路由：`/category/edit`，以 modal 呈现。
+- 新建时可选支出/收入，编辑时类型固定。
+- 名称最多 8 字，同类型不允许重名，错误文案内联显示。
+- emoji 使用固定面板，底色使用 `TintPicker`。
+- 键盘弹起时保存按钮保持可见；保存中不允许重复提交。
 
 ### 设计系统
 
@@ -156,6 +178,7 @@
 - 加载：短文案 + 居中对齐，不使用全屏 spinner 遮罩。
 - 空：必须有一句温暖的行动引导和一个主按钮。
 - 错误：使用系统 Alert，文案说明“发生了什么 + 怎么办”，不要只显示错误码。
+- 二次确认：删除等不可逆操作统一用 `ConfirmDialog`，不要用系统原生弹窗。
 - 长文案：列表项最多两行，超出省略；金额不允许换行。
 
 ## 7. Do / Don't
@@ -188,6 +211,8 @@
 - [ ] 页面文字使用 `AppText`，输入使用 `Input`，按钮使用 `Button`。
 - [ ] 新组件/新状态已登记到 `app/design-system.tsx`。
 - [ ] 默认、按压、禁用、加载、空、错误状态都考虑过。
+- [ ] 删除等不可逆操作用 `ConfirmDialog`，没有系统原生确认弹窗。
+- [ ] 键盘弹起时，输入框和主按钮仍可见且可操作。
 - [ ] 320px 宽度下不横向溢出，长文案不撑破卡片。
 - [ ] 关键操作有可访问标签，触控区不小于 44×44。
 - [ ] 改动布局/颜色/字体后，用 `.kimi-code/skills/ui-visual-harness` 做一次截图验收。
@@ -221,7 +246,6 @@ npx expo start --android
 
 ## 12. 边界
 
-- 不改数据库 schema、迁移、`lib/api/`、`lib/utils.ts` 的业务逻辑与 `stores/` 状态逻辑。
-- 不新增记账业务功能；视觉改造不改变数据含义。
+- 纯视觉改动不改数据库 schema、迁移、`lib/api/` 的业务逻辑与 `stores/` 状态逻辑；功能需求需要变更数据模型时，单独写设计与迁移。
 - 不直接编辑 `android/` 或 `ios/` 原生目录。
 - 不为通过检查而放宽本文件的规则；规则变更需要单独说明理由。

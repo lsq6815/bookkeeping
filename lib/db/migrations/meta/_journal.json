@@ -8,6 +8,13 @@
       "when": 1779120637799,
       "tag": "0000_gifted_stingray",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797161827745,
+      "tag": "0001_classy_wolfsbane",
+      "breakpoints": true
     }
   ]
 }

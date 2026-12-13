@@ -4,9 +4,10 @@ import {
   AppText,
 } from '@/components/ui';
 import type { Transaction } from '@/lib/db/schema';
-import { getCategoryMeta } from '@/lib/constants/categories';
+import { resolveCategory } from '@/lib/constants/categories';
 import { getCategoryTint, shadows } from '@/lib/theme';
 import { formatDate } from '@/lib/utils';
+import { useCategoryStore } from '@/stores/categories';
 
 interface TransactionItemProps {
   transaction: Transaction;
@@ -17,7 +18,12 @@ export function TransactionItem({
   transaction,
   onLongPress,
 }: TransactionItemProps) {
-  const category = getCategoryMeta(transaction.type, transaction.category);
+  const categories = useCategoryStore((state) => state.categories);
+  const category = resolveCategory(
+    categories,
+    transaction.type,
+    transaction.category
+  );
   const isIncome = transaction.type === 'income';
 
   return (
@@ -34,7 +40,7 @@ export function TransactionItem({
     >
       <View
         className="h-11 w-11 items-center justify-center rounded-full"
-        style={{ backgroundColor: getCategoryTint(transaction.category) }}
+        style={{ backgroundColor: getCategoryTint(category.tint) }}
       >
         <AppText className="text-lg">{category.emoji}</AppText>
       </View>

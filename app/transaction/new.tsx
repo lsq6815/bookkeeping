@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Keyboard, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   AppText,
@@ -8,18 +8,17 @@ import {
   Input,
   Screen,
   SectionLabel,
+  SegmentedControl,
+  type SegmentedOption,
 } from '@/components/ui';
 import { addTransaction } from '@/lib/api/transactions';
-import {
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-  type TransactionType,
-} from '@/lib/constants/categories';
-import { shadows } from '@/lib/theme';
+import type { TransactionType } from '@/lib/constants/categories';
+import { loadCategories } from '@/lib/load-categories';
 import { parseAmount } from '@/lib/utils';
+import { useCategoryStore } from '@/stores/categories';
 import { useTransactionStore } from '@/stores/transactions';
 
-const TYPE_OPTIONS: { value: TransactionType; label: string }[] = [
+const TYPE_OPTIONS: SegmentedOption<TransactionType>[] = [
   { value: 'expense', label: '支出' },
   { value: 'income', label: '收入' },
 ];
@@ -29,23 +28,62 @@ export default function NewTransactionScreen() {
   const addTransactionToStore = useTransactionStore(
     (state) => state.addTransaction
   );
+  const categories = useCategoryStore((state) => state.categories);
+  const isCategoriesLoaded = useCategoryStore((state) => state.isLoaded);
+  const isCategoriesLoading = useCategoryStore((state) => state.isLoading);
   const [type, setType] = useState<TransactionType>('expense');
   const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState(EXPENSE_CATEGORIES[0].id);
+  const [category, setCategory] = useState('');
   const [description, setDescription] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const scrollRef = useRef<ScrollView>(null);
 
-  const categories = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (event) => {
+      setKeyboardHeight(event.endCoordinates.height);
+      setTimeout(
+        () => scrollRef.current?.scrollToEnd({ animated: true }),
+        120
+      );
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
 
-  const handleChangeType = (nextType: TransactionType) => {
-    setType(nextType);
-    const nextCategories =
-      nextType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
-    setCategory(nextCategories[0].id);
-  };
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  const typeCategories = useMemo(
+    () => categories.filter((item) => item.type === type),
+    [categories, type]
+  );
+
+  useEffect(() => {
+    if (!isCategoriesLoaded) {
+      void loadCategories();
+    }
+  }, [isCategoriesLoaded]);
+
+  useEffect(() => {
+    if (
+      typeCategories.length > 0 &&
+      !typeCategories.some((item) => item.id === category)
+    ) {
+      setCategory(typeCategories[0].id);
+    }
+  }, [typeCategories, category]);
 
   const handleSave = async () => {
     if (isSaving) {
+      return;
+    }
+
+    if (!category) {
+      Alert.alert('缺少分类', '请先选择一个分类');
       return;
     }
 
@@ -84,35 +122,18 @@ export default function NewTransactionScreen() {
   return (
     <Screen edges={['bottom']}>
       <ScrollView
+        ref={scrollRef}
         className="flex-1 px-page"
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ paddingBottom: 40 + keyboardHeight }}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
       >
-        <View className="mt-4 flex-row rounded-full border border-cream-200 bg-cream-100 p-1">
-          {TYPE_OPTIONS.map((option) => {
-            const isActive = option.value === type;
-            return (
-              <Pressable
-                key={option.value}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isActive }}
-                onPress={() => handleChangeType(option.value)}
-                className={`flex-1 items-center rounded-full py-2.5 ${
-                  isActive ? 'bg-white' : 'bg-transparent'
-                }`}
-                style={isActive ? shadows.sticker : undefined}
-              >
-                <AppText
-                  variant="body"
-                  tone={isActive ? 'primary' : 'muted'}
-                  className={isActive ? 'font-semibold' : ''}
-                >
-                  {option.label}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
+        <SegmentedControl
+          className="mt-4"
+          options={TYPE_OPTIONS}
+          value={type}
+          onChange={setType}
+        />
 
         <View className="mt-6">
           <SectionLabel hint="必填">金额</SectionLabel>
@@ -129,18 +150,26 @@ export default function NewTransactionScreen() {
 
         <View className="mt-6">
           <SectionLabel>分类</SectionLabel>
-          <View className="mt-2 flex-row flex-wrap justify-between">
-            {categories.map((item) => (
-              <Chip
-                key={item.id}
-                className="mb-3 w-[31%]"
-                label={item.label}
-                emoji={item.emoji}
-                selected={item.id === category}
-                onPress={() => setCategory(item.id)}
-              />
-            ))}
-          </View>
+          {typeCategories.length === 0 ? (
+            <AppText variant="caption" tone="muted" className="mt-2">
+              {isCategoriesLoading
+                ? '正在加载分类…'
+                : '暂时没有可用分类，去「分类」页添加一个吧'}
+            </AppText>
+          ) : (
+            <View className="mt-2 flex-row flex-wrap justify-between">
+              {typeCategories.map((item) => (
+                <Chip
+                  key={item.id}
+                  className="mb-3 w-[31%]"
+                  label={item.label}
+                  emoji={item.emoji}
+                  selected={item.id === category}
+                  onPress={() => setCategory(item.id)}
+                />
+              ))}
+            </View>
+          )}
         </View>
 
         <View className="mt-3">
@@ -152,6 +181,12 @@ export default function NewTransactionScreen() {
             placeholder="添加备注（可选）"
             maxLength={50}
             accessibilityLabel="备注"
+            onFocus={() => {
+              setTimeout(
+                () => scrollRef.current?.scrollToEnd({ animated: true }),
+                250
+              );
+            }}
           />
         </View>
 

@@ -2,13 +2,20 @@ import { ActivityIndicator, Pressable, type PressableProps } from 'react-native'
 import { AppText } from './AppText';
 import { colors, shadows } from '@/lib/theme';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'ghost'
+  | 'danger'
+  | 'dangerGhost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variantClass: Record<ButtonVariant, string> = {
   primary: 'bg-peach-500 border border-peach-500',
   secondary: 'bg-white border border-cream-300',
   ghost: 'bg-transparent border border-transparent',
+  danger: 'bg-danger-500 border border-danger-500',
+  dangerGhost: 'bg-transparent border border-transparent',
 };
 
 const sizeClass: Record<ButtonSize, string> = {
@@ -17,10 +24,15 @@ const sizeClass: Record<ButtonSize, string> = {
   lg: 'px-6 py-4 rounded-lg',
 };
 
-const textTone: Record<ButtonVariant, 'inverse' | 'primary' | 'secondary'> = {
+const textTone: Record<
+  ButtonVariant,
+  'inverse' | 'primary' | 'secondary' | 'danger'
+> = {
   primary: 'inverse',
   secondary: 'primary',
   ghost: 'secondary',
+  danger: 'inverse',
+  dangerGhost: 'danger',
 };
 
 interface ButtonProps extends Omit<PressableProps, 'children'> {
@@ -51,14 +63,20 @@ export function Button({
         sizeClass[size]
       } ${isDisabled ? 'opacity-60' : ''} ${className ?? ''}`}
       style={({ pressed }) => [
-        variant === 'primary' && !isDisabled ? shadows.floating : null,
+        (variant === 'primary' || variant === 'danger') && !isDisabled
+          ? shadows.floating
+          : null,
         pressed && !isDisabled ? { opacity: 0.88, transform: [{ scale: 0.97 }] } : null,
       ]}
       {...props}
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === 'primary' ? colors.cream[50] : colors.peach[500]}
+          color={
+            variant === 'primary' || variant === 'danger'
+              ? colors.cream[50]
+              : colors.peach[500]
+          }
         />
       ) : (
         <AppText variant="body" tone={textTone[variant]} className="font-semibold">

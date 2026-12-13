@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Keyboard, ScrollView, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   AppText,
@@ -12,6 +12,7 @@ import {
   TintPicker,
   type SegmentedOption,
 } from '@/components/ui';
+import { useKeyboardAwareScroll } from '@/hooks';
 import { addCategory, updateCategory } from '@/lib/api/categories';
 import {
   DEFAULT_CATEGORY_EMOJI,
@@ -57,9 +58,14 @@ export default function CategoryEditScreen() {
   const [tint, setTint] = useState<CategoryTint>(DEFAULT_CATEGORY_TINT);
   const [isSaving, setIsSaving] = useState(false);
   const [labelTouched, setLabelTouched] = useState(false);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const scrollRef = useRef<ScrollView>(null);
   const hydratedIdRef = useRef<string | null>(null);
+  const {
+    scrollRef,
+    contentContainerStyle,
+    handleInputFocus,
+    handleScroll,
+    handleContentSizeChange,
+  } = useKeyboardAwareScroll();
 
   useEffect(() => {
     if (!editingCategory || hydratedIdRef.current === editingCategory.id) {
@@ -72,24 +78,6 @@ export default function CategoryEditScreen() {
     setEmoji(editingCategory.emoji);
     setTint(editingCategory.tint);
   }, [editingCategory]);
-
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', (event) => {
-      setKeyboardHeight(event.endCoordinates.height);
-      setTimeout(
-        () => scrollRef.current?.scrollToEnd({ animated: true }),
-        120
-      );
-    });
-    const hide = Keyboard.addListener('keyboardDidHide', () => {
-      setKeyboardHeight(0);
-    });
-
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
 
   const trimmedLabel = label.trim();
   const duplicate = categories.some(
@@ -189,7 +177,10 @@ export default function CategoryEditScreen() {
       <ScrollView
         ref={scrollRef}
         className="flex-1 px-page"
-        contentContainerStyle={{ paddingBottom: 40 + keyboardHeight }}
+        contentContainerStyle={contentContainerStyle}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        onContentSizeChange={handleContentSizeChange}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
@@ -217,12 +208,7 @@ export default function CategoryEditScreen() {
             placeholder="例如：咖啡"
             maxLength={MAX_LABEL_LENGTH}
             accessibilityLabel="分类名称"
-            onFocus={() => {
-              setTimeout(
-                () => scrollRef.current?.scrollToEnd({ animated: true }),
-                250
-              );
-            }}
+            onFocus={handleInputFocus}
           />
           {labelError && (labelTouched || label.length > 0) ? (
             <AppText variant="caption" tone="danger" className="mt-2">

@@ -64,7 +64,7 @@ export async function updateTransaction(id: number, patch: TransactionPatch) {
 - 金额、分类、备注字段与校验规则完全复用现有表单。
 - 底部按钮文案「保存 / 保存中…」，保存中禁止重复提交。
 - 底部提示文案为「修改会立即同步到账单列表」。
-- 键盘弹起时输入框与保存按钮保持可见，沿用现有滚动与键盘高度处理。
+- 键盘弹起时只滚动被遮挡的输入框：金额可见时不移动页面；备注被遮挡时滚动，并保持备注与保存按钮可见（复用 `useKeyboardAwareScroll`）。
 
 ### 表单抽取
 

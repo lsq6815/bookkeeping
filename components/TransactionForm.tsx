@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Keyboard, ScrollView, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Alert, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   AppText,
@@ -11,6 +11,7 @@ import {
   SegmentedControl,
   type SegmentedOption,
 } from '@/components/ui';
+import { useKeyboardAwareScroll } from '@/hooks';
 import {
   addTransaction,
   updateTransaction as updateTransactionRecord,
@@ -54,26 +55,13 @@ export function TransactionForm({ transaction }: TransactionFormProps) {
     transaction?.description ?? ''
   );
   const [isSaving, setIsSaving] = useState(false);
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const scrollRef = useRef<ScrollView>(null);
-
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', (event) => {
-      setKeyboardHeight(event.endCoordinates.height);
-      setTimeout(
-        () => scrollRef.current?.scrollToEnd({ animated: true }),
-        120
-      );
-    });
-    const hide = Keyboard.addListener('keyboardDidHide', () => {
-      setKeyboardHeight(0);
-    });
-
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
+  const {
+    scrollRef,
+    contentContainerStyle,
+    handleInputFocus,
+    handleScroll,
+    handleContentSizeChange,
+  } = useKeyboardAwareScroll();
 
   const typeCategories = useMemo(
     () => categories.filter((item) => item.type === type),
@@ -154,7 +142,10 @@ export function TransactionForm({ transaction }: TransactionFormProps) {
       <ScrollView
         ref={scrollRef}
         className="flex-1 px-page"
-        contentContainerStyle={{ paddingBottom: 40 + keyboardHeight }}
+        contentContainerStyle={contentContainerStyle}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        onContentSizeChange={handleContentSizeChange}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
@@ -175,6 +166,7 @@ export function TransactionForm({ transaction }: TransactionFormProps) {
             placeholder="0.00"
             keyboardType="decimal-pad"
             accessibilityLabel="金额"
+            onFocus={handleInputFocus}
           />
         </View>
 
@@ -211,12 +203,7 @@ export function TransactionForm({ transaction }: TransactionFormProps) {
             placeholder="添加备注（可选）"
             maxLength={50}
             accessibilityLabel="备注"
-            onFocus={() => {
-              setTimeout(
-                () => scrollRef.current?.scrollToEnd({ animated: true }),
-                250
-              );
-            }}
+            onFocus={handleInputFocus}
           />
         </View>
 

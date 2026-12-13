@@ -75,6 +75,7 @@ npx drizzle-kit push
 ```
 
 - 数据表定义位于 `lib/db/schema.ts`
+- 迁移文件位于 `lib/db/migrations/`，其中 `migrations.js` 由 drizzle-kit 自动生成，不要手动修改
 - 应用启动时通过 `drizzle-orm/expo-sqlite/migrator` 自动执行迁移
 
 ## 添加依赖包

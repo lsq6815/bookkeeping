@@ -3,7 +3,7 @@ import { Stack } from "expo-router";
 import { View, Text } from "react-native";
 import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import { db } from "@/lib/db";
-import migrations from "@/lib/db/migrations";
+import migrations from "@/lib/db/migrations/migrations";
 
 export default function RootLayout() {
   const { success, error } = useMigrations(db, migrations);

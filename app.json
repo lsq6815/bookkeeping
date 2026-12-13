@@ -23,6 +23,7 @@
         "backgroundColor": "#FFFBF5"
       },
       "edgeToEdgeEnabled": true,
+      "softwareKeyboardLayoutMode": "resize",
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.bookkeeping"
     },

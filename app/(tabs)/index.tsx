@@ -6,6 +6,7 @@ import { SummaryCard } from '@/components/SummaryCard';
 import { TransactionItem } from '@/components/TransactionItem';
 import {
   AppText,
+  ConfirmDialog,
   Screen,
   SectionLabel,
   StickerBadge,
@@ -15,7 +16,7 @@ import { shadows } from '@/lib/theme';
 import { getMonthlyTotals } from '@/lib/utils';
 import { useTransactionStore } from '@/stores/transactions';
 
-function greetingForHour(hour: number): string {
+export function greetingForHour(hour: number): string {
   if (hour < 6) {
     return '夜深了';
   }
@@ -39,6 +40,7 @@ export default function HomeScreen() {
     (state) => state.removeTransaction
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
 
   useEffect(() => {
     let isActive = true;
@@ -66,28 +68,27 @@ export default function HomeScreen() {
     };
   }, [setTransactions]);
 
-  const handleDelete = useCallback(
-    (id: number) => {
-      Alert.alert('删除账单', '确定要删除这笔账单吗？', [
-        { text: '取消', style: 'cancel' },
-        {
-          text: '删除',
-          style: 'destructive',
-          onPress: () => {
-            deleteTransaction(id)
-              .then(() => removeTransaction(id))
-              .catch((error: unknown) => {
-                Alert.alert(
-                  '删除失败',
-                  error instanceof Error ? error.message : '请稍后重试'
-                );
-              });
-          },
-        },
-      ]);
-    },
-    [removeTransaction]
-  );
+  const handleDelete = useCallback((id: number) => {
+    setPendingDeleteId(id);
+  }, []);
+
+  const handleConfirmDelete = useCallback(() => {
+    if (pendingDeleteId === null) {
+      return;
+    }
+
+    const id = pendingDeleteId;
+    setPendingDeleteId(null);
+
+    deleteTransaction(id)
+      .then(() => removeTransaction(id))
+      .catch((error: unknown) => {
+        Alert.alert(
+          '删除失败',
+          error instanceof Error ? error.message : '请稍后重试'
+        );
+      });
+  }, [pendingDeleteId, removeTransaction]);
 
   const { income, expense } = getMonthlyTotals(transactions);
   const sortedTransactions = useMemo(
@@ -168,10 +169,28 @@ export default function HomeScreen() {
         accessibilityRole="button"
         accessibilityLabel="记一笔"
       >
-        <AppText variant="display" tone="inverse">
-          ＋
-        </AppText>
+        <View style={{ width: 24, height: 24 }}>
+          <View
+            className="absolute rounded-full bg-white"
+            style={{ width: 20, height: 2, top: 11, left: 2 }}
+          />
+          <View
+            className="absolute rounded-full bg-white"
+            style={{ width: 2, height: 20, top: 2, left: 11 }}
+          />
+        </View>
       </Pressable>
+
+      <ConfirmDialog
+        visible={pendingDeleteId !== null}
+        title="删除这笔账单？"
+        message="删除后无法恢复，确定要和它说再见吗？"
+        confirmLabel="删除"
+        cancelLabel="再想想"
+        destructive
+        onCancel={() => setPendingDeleteId(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </Screen>
   );
 }

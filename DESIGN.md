@@ -220,7 +220,7 @@
 - [ ] `npm run ui:check` 通过（规则扫描 + lint + typecheck + Jest）。
 - [ ] 没有 `gray/slate/zinc/neutral/stone` 色系，没有任意 hex。
 - [ ] 页面文字使用 `AppText`，输入使用 `Input`，按钮使用 `Button`。
-- [ ] 新组件/新状态已登记到 `app/design-system.tsx`。
+- [ ] 新基础组件/新状态已登记到 `app/design-system.tsx`（业务组件的例外见第 5 节）。
 - [ ] 默认、按压、禁用、加载、空、错误状态都考虑过。
 - [ ] 删除等不可逆操作用 `ConfirmDialog`，没有系统原生确认弹窗。
 - [ ] 键盘弹起时，输入框和主按钮仍可见且可操作。

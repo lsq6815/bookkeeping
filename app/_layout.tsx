@@ -65,6 +65,10 @@ function AppLayout() {
           options={{ presentation: 'modal', title: '记一笔' }}
         />
         <Stack.Screen
+          name="transaction/edit"
+          options={{ presentation: 'modal', title: '编辑账单' }}
+        />
+        <Stack.Screen
           name="category/edit"
           options={{ presentation: 'modal', title: '分类' }}
         />

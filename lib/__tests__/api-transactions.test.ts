@@ -4,11 +4,13 @@ import {
   addTransaction,
   deleteTransaction,
   getTransactions,
+  updateTransaction,
 } from '@/lib/api/transactions';
 import type { Transaction } from '@/lib/db/schema';
 import {
   getCalls,
   getInsertedValues,
+  getUpdatedValues,
   queueSelect,
   resetFakeDb,
 } from '@/lib/test-support/fake-db';
@@ -52,5 +54,25 @@ describe('transactions API', () => {
   it('deleteTransaction 调用删除', async () => {
     await expect(deleteTransaction(1)).resolves.toEqual({ changes: 1 });
     expect(getCalls()).toContain('delete');
+  });
+
+  it('updateTransaction 写入 patch 与更新时间', async () => {
+    const patch = {
+      amount: 30,
+      type: 'income' as const,
+      category: 'salary',
+      description: null,
+    };
+
+    const result = await updateTransaction(1, patch);
+
+    expect(getCalls()).toContain('update');
+    expect(getUpdatedValues()).toEqual([
+      {
+        ...patch,
+        updatedAt: expect.any(Date),
+      },
+    ]);
+    expect(result).toEqual(expect.objectContaining(patch));
   });
 });
